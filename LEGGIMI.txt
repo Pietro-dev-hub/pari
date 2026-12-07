@@ -1,0 +1,161 @@
+PARI, versione 1.0
+Divide le spese di casa tra coinquilini. Segni chi ha pagato e per chi,
+Pari calcola chi deve quanto e quali pagamenti servono per essere pari,
+con il minor numero possibile di passaggi di denaro. In italiano e in
+inglese. Funziona anche senza internet.
+
+COSA C'È NELLA CARTELLA
+  index.html             l'app (pagina, aspetto e programma in un solo file)
+  manifest.webmanifest   i dati per installarla (nome, icone, colori)
+  sw.js                  la parte che la fa funzionare senza internet
+  icons/                 le icone
+  fonts/                 i caratteri Bricolage Grotesque e Figtree
+                         (licenze incluse)
+
+NOME DEL REPOSITORY
+  Usa il nome "pari". L'indirizzo sarà
+  https://pietro-dev-hub.github.io/pari/
+  Non cambiarlo dopo: se cambia l'indirizzo, i dati salvati non si ritrovano.
+
+1. PROVARLA SUBITO SUL COMPUTER
+  Fai doppio clic su index.html. Si apre nel browser e funziona.
+  Da file locale non si può installare e non parte l'uso offline: per
+  quello serve pubblicarla (punto 2).
+
+2. PUBBLICARLA SU GITHUB (gratis, come le altre app)
+  a) Vai su github.com e accedi.
+  b) In alto a destra premi il + e scegli "New repository".
+  c) In "Repository name" scrivi: pari
+     Lascia selezionato "Public". Premi "Create repository".
+  d) Nella pagina che compare, nel riquadro "Quick setup", premi il link
+     "uploading an existing file".
+  e) Decomprimi lo zip. Apri la cartella decompressa, premi Ctrl+A per
+     selezionare tutto quello che contiene e trascinalo nella pagina di GitHub.
+     Trascina il CONTENUTO della cartella, non la cartella stessa:
+     index.html deve stare subito dentro il repository.
+     Le cartelle icons e fonts vanno trascinate insieme agli altri file.
+  f) Aspetta che finiscano tutti i caricamenti, poi premi in fondo
+     "Commit changes".
+  g) Nel repository premi "Settings", poi "Pages" nel menu a sinistra.
+     In "Source" scegli "Deploy from a branch". In "Branch" scegli "main"
+     e la cartella "/ (root)". Premi "Save".
+  h) Dopo 1 o 2 minuti l'indirizzo è attivo:
+     https://pietro-dev-hub.github.io/pari/
+
+3. INSTALLARLA SUL TELEFONO O SUL PC
+  Ogni coinquilino la installa sul proprio telefono.
+  Android (Chrome): apri l'indirizzo, premi i tre puntini in alto a destra,
+    poi "Installa app".
+  iPhone: apri l'indirizzo con Safari (non con Chrome). Premi il tasto
+    Condividi, poi "Aggiungi alla schermata Home".
+    Installa PRIMA di inserire le spese. L'app installata e Safari hanno
+    dati separati. Se non la installi, Safari cancella i dati del sito dopo
+    7 giorni senza aprirlo.
+  PC (Chrome o Edge): nella barra dell'indirizzo compare l'icona Installa.
+  Sotto l'icona compare il nome "Pari".
+
+4. COME SI USA
+  Una sola persona crea la casa. Alla prima apertura scegli "Creo una casa",
+  scrivi il nome della casa e il tuo nome, poi aggiungi i coinquilini (basta
+  il nome). Gli altri coinquilini NON creano una casa: entrano con un codice
+  (punto 6).
+  Saldi: in alto vedi quanto devi o quanto ti devono. Sotto, il grafico di
+  tutti: a sinistra dello zero chi deve, a destra chi riceve. "Per essere
+  pari" elenca i pagamenti da fare. Quando qualcuno paga, premi "Segna come
+  pagato" e i conti si aggiornano.
+  Il tasto giallo + aggiunge una spesa: importo, descrizione, categoria,
+  chi ha pagato e per chi. Puoi dividere in quattro modi:
+    Uguale    stessa quota per tutti quelli scelti
+    Quote     per esempio 2 a chi occupa la stanza grande e 1 agli altri
+    %         percentuali, devono fare 100
+    Importi   somme esatte, devono fare l'importo della spesa
+  Se i numeri non tornano, l'app lo scrive e non salva.
+  Spese: elenco con ricerca e filtri. "Numeri" mostra il totale del mese,
+  le categorie, quanto ha pagato e quanto doveva ciascuno, gli ultimi 6 mesi.
+  Lista: la lista della spesa condivisa. Quando hai comprato, segna le cose
+  e premi "Trasforma in spesa": si apre il modulo già compilato.
+  Casa, Spese fisse: affitto, internet, bollette. Pari le aggiunge da sola
+  ogni mese, nel giorno scelto (da 1 a 28).
+  Casa, Coinquilini: aggiungi, rinomina, cambia colore. Chi se ne va si
+  segna "Non abita più qui": le sue spese restano nei conti. Si può togliere
+  del tutto solo chi non ha nessuna spesa.
+  Ogni spesa eliminata si può recuperare subito con "Annulla".
+
+5. I CONTI SONO SUL TELEFONO DI OGNUNO
+  Non c'è nessun server e nessun account. Ogni telefono tiene la sua copia
+  dei conti. Per allinearle si usa un codice che si manda in chat.
+  NON è in tempo reale: i conti si aggiornano quando li condividi.
+
+6. SINCRONIZZARE I CONTI TRA COINQUILINI
+  Per mandare i conti: Casa, poi "Sincronizza".
+    "Condividi" apre il menu del telefono: scegli il gruppo WhatsApp della
+    casa. Se non vedi il pulsante, premi "Copia il codice" e incollalo in chat.
+    Il messaggio contiene il codice, una riga lunga di lettere che finisce
+    con il simbolo ~.
+  Per ricevere: apri il messaggio, copia TUTTO il messaggio, poi in Pari
+    Casa, "Sincronizza", premi "Incolla dagli appunti" (oppure incolla nel
+    riquadro e premi "Unisci"). Compare quante voci sono nuove.
+  Un coinquilino che entra per la prima volta: apre Pari, sceglie "Entro in
+    una casa con un codice", incolla il codice, poi sceglie il suo nome
+    nella lista "Chi sei?".
+  L'unione non cancella mai niente per sbaglio: puoi incollare lo stesso
+  codice più volte e non cambia nulla. Si può mandare il codice in tutte le
+  direzioni.
+  Se due persone modificano la STESSA spesa prima di sincronizzarsi, vale la
+  modifica fatta per ultima. Se una la elimina e l'altra la modifica, vale
+  quella più recente delle due.
+  In "Saldi" compare "N modifiche da condividere" quando hai cose che gli
+  altri non hanno ancora.
+  Consiglio: dopo aver aggiunto spese, premi Condividi. Prima di guardare i
+  saldi, incolla l'ultimo codice arrivato.
+  Il codice cresce con le spese: circa 36 caratteri per spesa. 300 spese
+  sono circa 11.000 caratteri, 1.000 spese circa 36.000. WhatsApp accetta
+  messaggi molto lunghi (circa 65.000 caratteri). Se un giorno il codice
+  fosse troppo lungo, usa "Salva un file" e manda il file: l'altro lo
+  riceve con "Scegli un file".
+  Se un codice è incompleto (per esempio copiato a metà), l'app lo dice e
+  non importa niente.
+  Se incolli il codice di un'ALTRA casa, l'app lo segnala e chiede conferma
+  prima di sostituire i dati di questo telefono.
+
+7. I TUOI DATI E LE COPIE DI SICUREZZA
+  Restano solo sul telefono. Se perdi il telefono o cancelli i dati del
+  browser, perdi la tua copia. Gli altri coinquilini hanno la loro: chiedi
+  un codice e usa "Entro in una casa con un codice".
+  Ogni tanto: Casa, "Salva un file di backup". È lo stesso formato dei
+  codici: per ripristinare su un telefono vuoto, nella prima schermata
+  scegli "Entro in una casa con un codice", poi "Scegli un file" e il tuo
+  nome in "Chi sei?". Su un telefono che ha già dati: Casa, Sincronizza,
+  "Scegli un file".
+  Su iPhone "Salva un file" apre il menu di condivisione: scegli "Salva su
+  File".
+  "Cancella tutto" in Casa toglie i dati solo da questo telefono.
+
+8. VALUTA
+  Euro all'inizio. In Casa, "Modifica", puoi scegliere dollaro, sterlina o
+  franco svizzero. La valuta vale per tutta la casa e si passa con i codici.
+  Non converte tra valute: cambia solo il simbolo.
+
+9. AGGIORNARE L'APP IN FUTURO
+  Sostituisci i file nel repository (Add file, poi Upload files).
+  In questa versione il numero in sw.js è 'pari-v1'. Quando ti mando una
+  versione nuova, il numero è già cambiato: non devi toccarlo.
+  Chi usa l'app vede la versione nuova alla seconda apertura.
+  I dati salvati non si perdono.
+
+COSA DEVI SAPERE
+  Pari tiene i conti, non muove denaro: i pagamenti si fanno fuori
+  dall'app (contanti, bonifico, Satispay) e poi si segnano.
+  Gli importi sono in centesimi interi. Quando una somma non si divide in
+  parti uguali, i centesimi che avanzano vanno a chi ha la quota più alta
+  e il risultato è identico su tutti i telefoni.
+  È stata provata con prove automatiche (calcoli, unione dei conti tra due
+  telefoni, schermi piccoli, uso senza rete, scuro e chiaro) in un browser
+  Chrome senza schermo. Non è stata provata su telefoni veri.
+
+COSA NON FA ANCORA (versione 2)
+  Aggiornamento in tempo reale: oggi si sincronizza a mano con il codice.
+  Notifiche ("Anna ha aggiunto una spesa").
+  Foto degli scontrini.
+  Conversione tra valute e spese in valute diverse nella stessa casa.
+  Più case sullo stesso telefono: un telefono tiene una casa alla volta.

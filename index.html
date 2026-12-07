@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="it" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pari</title>
+<meta name="description" content="Dividi le spese di casa con i coinquilini. Vedi chi deve quanto e chi deve pagare chi. Senza account e senza server.">
+<meta name="theme-color" content="#F3F4FA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pari">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* Imposta tema e lingua prima del primo disegno, per evitare lampi. */
+try {
+  var s0 = JSON.parse(localStorage.getItem('pari.v1') || '{}'), r0 = document.documentElement, th0 = s0.theme || 'auto';
+  var dk0 = th0 === 'dark' || (th0 === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  r0.dataset.scheme = dk0 ? 'dark' : 'light';
+  if (s0.lang === 'en') r0.lang = 'en';
+  var m0 = document.querySelector('meta[name="theme-color"]'); if (m0) m0.content = dk0 ? '#0D0E1F' : '#F3F4FA';
+} catch (e) {}
+</script>
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; src: url('fonts/bricolage-grotesque.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-style: normal; font-display: swap; }
+
+:root {
+  --bg: #F3F4FA; --surface: #FFFFFF; --surface2: #ECEEF8; --ink: #12132B; --ink2: #4B4E6A; --line: #DFE1F0; --edge: #7C80A3;
+  --primary: #3B2BD9; --on-primary: #FFFFFF; --pri-soft: #E8E6FF; --accent: #FFD23F; --on-accent: #12132B;
+  --cr: #0A6F5E; --cr-soft: #DDF5EE; --dr: #B3261E; --dr-soft: #FDE6E3;
+  --bar-cr: #0A8F7A; --bar-dr: #D1352B; --bar-pri: #3B2BD9; --bar-alt: #D97A00;
+  --warn: #7A4300; --warn-soft: #FFF0CC; --warn-edge: #D9A100;
+  --focus: #3B2BD9; --scrim: rgba(18,19,43,.5);
+  --toast-bg: #12132B; --toast-ink: #FFFFFF; --toast-act: #FFD23F;
+  --shadow: 0 1px 2px rgba(18,19,43,.05), 0 8px 22px -10px rgba(18,19,43,.18);
+  --head: 'Bricolage Grotesque', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font: 'Figtree', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --r: 14px; color-scheme: light;
+}
+:root[data-scheme="dark"] {
+  --bg: #0D0E1F; --surface: #171934; --surface2: #202346; --ink: #EEF0FF; --ink2: #A9ADCB; --line: #2A2D50; --edge: #6E7299;
+  --primary: #8C7DFF; --on-primary: #12132B; --pri-soft: #26235A; --accent: #FFD23F; --on-accent: #12132B;
+  --cr: #5FD5B5; --cr-soft: #123A33; --dr: #FF8C84; --dr-soft: #3C1A1D;
+  --bar-cr: #1DAA8C; --bar-dr: #F55E55; --bar-pri: #8C7DFF; --bar-alt: #D68A1C;
+  --warn: #FFC15A; --warn-soft: #3A2C0C; --warn-edge: #B58414;
+  --focus: #B3A9FF; --scrim: rgba(0,0,0,.62);
+  --toast-bg: #EEF0FF; --toast-ink: #12132B; --toast-act: #3B2BD9;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 22px -10px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.45; overflow-wrap: anywhere; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+h1, h2, .big, .bval, .row-amt b, .col-v, .mnav h2 { font-family: var(--head); font-variant-numeric: tabular-nums; }
+h1 { font-size: 1.7rem; line-height: 1.15; font-weight: 750; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; line-height: 1.25; font-weight: 700; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, main:focus, .step-out:focus { outline: none; }
+[hidden] { display: none !important; }
+.ico { display: inline-flex; flex: none; width: 1.35rem; height: 1.35rem; }
+.ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--ink2); }
+.center { text-align: center; }
+.help { color: var(--ink2); font-size: 1.02rem; }
+
+#app { max-width: 560px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+#app.form { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+#main { outline: none; }
+.body, .wiz-body { padding: 1rem; }
+.body > * + *, .wiz-body > * + * { margin-top: 1rem; }
+.listbox > * + * { margin-top: .8rem; }
+
+/* ---------- avatar ---------- */
+.c0 { --cc: #FFB8A8; } .c1 { --cc: #FFD98A; } .c2 { --cc: #B9EBB0; } .c3 { --cc: #9FE3F0; }
+.c4 { --cc: #B8C4FF; } .c5 { --cc: #E3B8FF; } .c6 { --cc: #FFB8DD; } .c7 { --cc: #D5D9E6; }
+.av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--cc, #D5D9E6); color: #12132B;
+  font-family: var(--head); font-weight: 800; font-size: 1rem; line-height: 1; }
+.av.sm { width: 1.5rem; height: 1.5rem; font-size: .75rem; }
+.av.lg { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; }
+
+/* ---------- intestazioni ---------- */
+.top { padding: calc(1.1rem + env(safe-area-inset-top)) 1rem .2rem; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.top .sub { color: var(--ink2); margin-top: .25rem; }
+.fhead { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .4rem; padding: calc(.5rem + env(safe-area-inset-top)) .6rem .5rem; background: var(--bg); }
+.fhead h1 { font-size: 1.3rem; }
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 0; background: transparent; color: var(--ink); }
+.iconbtn:hover { background: var(--surface2); }
+.iconbtn[disabled] { opacity: .35; cursor: default; }
+.iconbtn .ico { width: 1.5rem; height: 1.5rem; }
+
+/* ---------- eroe dei saldi ---------- */
+.hero { position: relative; overflow: hidden; padding: calc(1.2rem + env(safe-area-inset-top)) 1.1rem 1.5rem; border-radius: 0 0 1.9rem 1.9rem; background: var(--pri-soft); color: var(--ink); --hc: var(--primary); }
+.hero.get { background: var(--cr-soft); --hc: var(--cr); }
+.hero.owe { background: var(--dr-soft); --hc: var(--dr); }
+.hero::before, .hero::after { content: ''; position: absolute; right: -1.2rem; width: 9rem; height: 1.7rem; border-radius: 1rem; background: var(--hc); opacity: .13; transform: rotate(-12deg); pointer-events: none; }
+.hero::before { top: 1.2rem; }
+.hero::after { top: 3.6rem; right: -2.4rem; }
+.hero > * { position: relative; z-index: 1; }
+.hero .hi { font-family: var(--font); font-weight: 600; color: var(--ink2); font-size: .98rem; line-height: 1.3; letter-spacing: 0; }
+.hero .hl { font-family: var(--head); font-weight: 650; font-size: 1.45rem; margin-top: 1.1rem; line-height: 1.1; }
+.hero .big { white-space: nowrap; overflow-wrap: normal; font-size: clamp(2.3rem, 11.5vw, 3.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.025em; color: var(--hc); margin-top: .1rem; }
+.hero .hs { margin-top: .6rem; font-weight: 600; }
+.hero .btn { margin-top: 1rem; }
+
+/* ---------- bottoni ---------- */
+.btn { display: flex; align-items: center; justify-content: center; gap: .55rem; width: 100%; min-height: 3.25rem; padding: .55rem 1.1rem; border-radius: var(--r); border: 2px solid transparent;
+  font-weight: 700; font-size: 1.02rem; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; }
+.btn.pri { background: var(--primary); color: var(--on-primary); }
+.btn.sec { background: var(--surface); border-color: var(--primary); color: var(--primary); }
+.btn.quiet { background: transparent; border-color: var(--edge); color: var(--ink); min-height: 2.9rem; font-size: .98rem; }
+.btn.danger { background: var(--surface); border-color: var(--dr); color: var(--dr); }
+.btn.small { min-height: 2.75rem; font-size: .95rem; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn .ico { width: 1.3rem; height: 1.3rem; }
+.btnrow { display: flex; flex-direction: column; gap: .6rem; }
+.btnrow, .stackbtn { margin-top: 0; }
+.stackbtn { display: flex; flex-direction: column; gap: .7rem; }
+.addrow { display: flex; gap: .5rem; align-items: stretch; }
+.addrow .inp { flex: 1; min-width: 0; }
+.addrow .btn { width: auto; flex: none; }
+
+/* ---------- carte ---------- */
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 1.2rem; padding: 1rem; box-shadow: var(--shadow); }
+.card > h2 { margin-bottom: .6rem; }
+.card > * + * { margin-top: .8rem; }
+.card > h2 + * { margin-top: 0; }
+.card > .row { padding-left: 0; padding-right: 0; }
+.card > .row + .row { border-top: 1px solid var(--line); }
+.card > .row:last-of-type { margin-bottom: .2rem; }
+.card.list { padding: 0; overflow: hidden; }
+.card.list > .row { padding-left: 1rem; padding-right: 1rem; }
+.card.list > * + * { margin-top: 0; }
+.card.list > .row + .row, .card.list > .shop + .shop, .card.list > .row + .shop { border-top: 1px solid var(--line); }
+.card.empty { text-align: center; padding: 1.6rem 1rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; color: var(--ink2); }
+.card.empty .ico { width: 2.6rem; height: 2.6rem; color: var(--edge); }
+.card.empty p { font-size: 1.02rem; }
+.card.empty .btn { width: auto; }
+.divider { height: 1px; background: var(--line); margin: .2rem 0 !important; }
+.warnbox { border-radius: var(--r); padding: .8rem 1rem; background: var(--warn-soft); border: 2px solid var(--warn-edge); font-weight: 600; color: var(--ink); }
+.note { display: flex; align-items: center; gap: .7rem; border-radius: var(--r); padding: .8rem 1rem; background: var(--pri-soft); text-decoration: none; color: var(--ink); min-height: 3.25rem; }
+.note > span:nth-child(2) { flex: 1; min-width: 0; }
+.note .ico { color: var(--primary); }
+.note b { display: block; }
+.err { border-radius: var(--r); padding: .8rem 1rem; background: var(--dr-soft); border: 2px solid var(--dr); font-weight: 600; color: var(--ink); }
+.house { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.house .btn { width: auto; flex: none; }
+.house > * + * { margin-top: 0; }
+.stat-total .big { white-space: nowrap; overflow-wrap: normal; font-size: clamp(1.9rem, 9vw, 2.5rem); font-weight: 800; letter-spacing: -.02em; }
+.stat-total > * + * { margin-top: .15rem; }
+.even-msg { font-weight: 600; }
+.about p + p { margin-top: .4rem; }
+.ver { color: var(--ink2); font-size: .85rem; }
+
+/* ---------- grafico dei saldi: asse centrale a zero ---------- */
+.axis-lbl { display: grid; grid-template-columns: 1fr auto 1fr; font-size: .78rem; color: var(--ink2); font-weight: 600; margin-bottom: .2rem; }
+.axis-lbl span:last-child { text-align: right; }
+.axis-lbl b { color: var(--ink); font-weight: 800; }
+.brow { padding: .45rem 0; }
+.brow + .brow { border-top: 1px solid var(--line); }
+.brow-top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin-bottom: .45rem; min-width: 0; }
+.bname { flex: 1 1 7rem; min-width: 0; font-weight: 600; }
+.bval { flex: none; margin-left: auto; font-weight: 750; white-space: nowrap; overflow-wrap: normal; }
+.hbar-top b { white-space: nowrap; overflow-wrap: normal; }
+.bval.get { color: var(--cr); } .bval.owe { color: var(--dr); } .bval.even { color: var(--ink2); }
+.track { position: relative; height: .8rem; border-radius: .4rem; background: var(--surface2); }
+.track::before { content: ''; position: absolute; left: 50%; top: -.2rem; bottom: -.2rem; width: 2px; margin-left: -1px; background: var(--ink2); border-radius: 1px; }
+.track i { position: absolute; top: 0; bottom: 0; min-width: 4px; }
+.track i.get { left: 50%; background: var(--bar-cr); border-radius: 0 .4rem .4rem 0; }
+.track i.owe { right: 50%; background: var(--bar-dr); border-radius: .4rem 0 0 .4rem; }
+.track.bar { height: .65rem; overflow: hidden; }
+.track.bar::before { display: none; }
+.track.bar i { left: 0; border-radius: .33rem; min-width: 0; }
+.track i.pri { background: var(--bar-pri); } .track i.alt { background: var(--bar-alt); }
+
+/* ---------- pagamenti da fare ---------- */
+.plan { display: grid; grid-template-columns: auto 1fr; gap: .6rem .8rem; align-items: center; padding: .8rem; border-radius: var(--r); border: 2px solid var(--line); }
+.plan + .plan { margin-top: .6rem; }
+.plan.mine { border-color: var(--primary); background: var(--pri-soft); }
+.plan-who { display: flex; align-items: center; gap: .15rem; }
+.plan-who .ico-arrow { color: var(--ink2); display: inline-flex; }
+.plan-txt { min-width: 0; display: flex; flex-direction: column; }
+.plan-txt b { font-family: var(--head); font-size: clamp(1.05rem, 5.2vw, 1.3rem); font-weight: 800; line-height: 1.1; white-space: nowrap; overflow-wrap: normal; }
+.plan-txt span { color: var(--ink2); font-size: .92rem; }
+.plan .btn { grid-column: 1 / -1; }
+.card > .plan:first-of-type { margin-top: .6rem; }
+
+/* ---------- righe di elenco ---------- */
+.mhead { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; padding: 0 .2rem; }
+.mhead h2 { font-size: 1.05rem; }
+.mhead span { color: var(--ink2); font-size: .9rem; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .75rem; width: 100%; min-height: 3.75rem; padding: .7rem 1rem; text-decoration: none; color: var(--ink); background: transparent; border: 0; text-align: left; }
+a.row:hover, button.row:hover { background: var(--surface2); }
+.row.plain { padding: .55rem 0; }
+.row-main { flex: 1 1 6rem; min-width: 0; display: flex; flex-direction: column; }
+.row-main b { font-weight: 650; }
+.row-sub { color: var(--ink2); font-size: .86rem; }
+.row-amt { display: flex; flex-direction: column; align-items: flex-end; flex: none; margin-left: auto; text-align: right; }
+.row-amt b { font-size: 1.05rem; font-weight: 750; white-space: nowrap; overflow-wrap: normal; }
+.row-st { font-size: .8rem; font-weight: 650; color: var(--ink2); }
+.row-st.get { color: var(--cr); } .row-st.owe { color: var(--dr); }
+.row-ic { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: .8rem; background: var(--surface2); color: var(--ink); }
+.row-ic.sm { width: 1.7rem; height: 1.7rem; border-radius: .5rem; }
+.row-ic.sm .ico { width: 1rem; height: 1rem; }
+.row-ic.pay { background: var(--pri-soft); color: var(--primary); }
+.c-groceries { background: #B9EBB0; color: #12132B; } .c-bills { background: #FFD98A; color: #12132B; } .c-rent { background: #B8C4FF; color: #12132B; } .c-internet { background: #9FE3F0; color: #12132B; }
+.c-home { background: #E3B8FF; color: #12132B; } .c-out { background: #FFB8A8; color: #12132B; } .c-transport { background: #FFB8DD; color: #12132B; } .c-other { background: #D5D9E6; color: #12132B; }
+
+/* ---------- chip e scelte ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips.scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: .1rem 1rem .3rem; scrollbar-width: none; }
+.chips.scroll::-webkit-scrollbar { display: none; }
+.chipb { display: inline-flex; align-items: center; gap: .45rem; flex: none; min-height: 2.75rem; padding: 0 1rem; border-radius: 99px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .95rem; white-space: nowrap; max-width: 100%; }
+.chipb.who { padding-left: .4rem; }
+.chipb.who .ico { width: 1rem; height: 1rem; }
+.chipb[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chipb.static { cursor: default; background: var(--surface2); }
+.seg { display: flex; border: 2px solid var(--edge); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+.segb { flex: 1 1 0; min-width: 0; min-height: 2.75rem; padding: .3rem .4rem; border: 0; background: transparent; font-weight: 650; font-size: .95rem; }
+.segb + .segb { border-left: 2px solid var(--edge); }
+.segb[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.langrow { display: flex; gap: .5rem; justify-content: center; }
+.swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
+.swb { width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid transparent; background: var(--cc); color: #12132B; display: inline-flex; align-items: center; justify-content: center; }
+.swb .ico { opacity: 0; }
+.swb[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+.swb[aria-pressed="true"] .ico { opacity: 1; }
+
+/* ---------- campi ---------- */
+.field + .field { margin-top: 1.1rem; }
+.field > label, .lbl { display: block; font-weight: 700; font-size: .95rem; margin-bottom: .4rem; }
+.lbl.sp { margin-top: 1.2rem; }
+.hint { color: var(--ink2); font-size: .86rem; margin-top: .35rem; }
+.hint.warn { color: var(--ink); background: var(--warn-soft); border-left: 4px solid var(--warn-edge); padding: .5rem .7rem; border-radius: 0 .6rem .6rem 0; font-weight: 600; font-size: .9rem; }
+.inp { display: block; width: 100%; min-height: 3.25rem; padding: 0 .9rem; border: 2px solid var(--edge); border-radius: var(--r); background: var(--surface); color: var(--ink); font-size: 1rem; }
+.inp::placeholder { color: var(--ink2); opacity: .8; }
+.inp:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.inp.sm { min-height: 2.75rem; text-align: right; padding: 0 .6rem; }
+.inp.area { padding: .7rem .9rem; min-height: 4.6rem; resize: vertical; line-height: 1.4; }
+.inp.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+.amtbox { position: relative; }
+.inp.amt { font-family: var(--head); font-size: 2.1rem; font-weight: 800; min-height: 4rem; padding-right: 3.6rem; font-variant-numeric: tabular-nums; }
+.cur { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-family: var(--head); font-weight: 700; font-size: 1.2rem; color: var(--ink2); pointer-events: none; }
+.searchbox { position: relative; }
+.searchbox .ico { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: var(--ink2); pointer-events: none; }
+.searchbox .inp { padding-left: 2.8rem; -webkit-appearance: none; appearance: none; }
+.catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .5rem; }
+.catb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: 4.2rem; padding: .4rem .2rem; border-radius: var(--r); border: 2px solid var(--line); background: var(--surface); font-size: .8rem; font-weight: 650; text-align: center; }
+.catb[aria-pressed="true"] { border-color: var(--primary); background: var(--pri-soft); box-shadow: 0 0 0 1px var(--primary) inset; }
+.splitbox { display: flex; flex-direction: column; gap: .8rem; }
+.vals { display: flex; flex-direction: column; gap: .5rem; }
+.valrow { display: flex; align-items: center; gap: .6rem; }
+.valwho { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.valwho span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.valin { display: flex; align-items: center; gap: .35rem; flex: none; width: 8.2rem; }
+.unit { width: 1.6rem; color: var(--ink2); font-weight: 700; font-size: .9rem; }
+.preview { margin-top: .8rem; }
+.preview:empty { display: none; }
+.shares { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+.share { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .7rem .25rem .3rem; border-radius: 99px; background: var(--surface2); font-size: .9rem; }
+.stepper { display: grid; grid-template-columns: 3.25rem 1fr 3.25rem; gap: .5rem; }
+.stepper button { min-height: 3.25rem; border-radius: var(--r); border: 2px solid var(--edge); background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.stepper button[disabled] { opacity: .35; }
+.step-out { display: flex !important; align-items: center; justify-content: center; font-family: var(--head); font-size: 1.5rem; font-weight: 800; }
+.wfoot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: linear-gradient(to top, var(--bg) 70%, transparent); padding-top: .8rem; }
+.wfoot-in { max-width: 560px; margin: 0 auto; padding: .4rem 1rem calc(.8rem + env(safe-area-inset-bottom)); }
+
+/* ---------- lista della spesa ---------- */
+.shop { display: flex; align-items: center; gap: .7rem; padding: .45rem .6rem .45rem .75rem; min-height: 3.75rem; }
+.shop-t { flex: 1; min-width: 0; font-size: 1.05rem; font-weight: 550; }
+.shop.done .shop-t { text-decoration: line-through; color: var(--ink2); }
+.check { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: .8rem; border: 2px solid var(--edge); background: var(--surface); color: var(--on-primary); }
+.check .ico { opacity: 0; }
+.check[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+.check[aria-checked="true"] .ico { opacity: 1; }
+
+/* ---------- numeri ---------- */
+.mnav { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.mnav h2 { font-size: 1.2rem; text-align: center; flex: 1; }
+.hbar + .hbar { margin-top: .85rem; }
+.hbar-top { display: flex; align-items: center; gap: .55rem; margin-bottom: .35rem; }
+.hbar-name { flex: 1; min-width: 0; font-weight: 600; font-size: .95rem; }
+.pct { width: 2.6rem; text-align: right; font-size: .85rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; font-size: .88rem; font-weight: 600; margin-bottom: .8rem; }
+.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.sw { width: .9rem; height: .9rem; border-radius: .25rem; display: inline-block; }
+.sw.pri { background: var(--bar-pri); } .sw.alt { background: var(--bar-alt); }
+.pbar + .pbar { margin-top: 1rem; }
+.hbar2 { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: center; margin-top: .3rem; }
+.hbar2 b { font-family: var(--head); font-size: .95rem; min-width: 4.6rem; text-align: right; white-space: nowrap; overflow-wrap: normal; }
+.cols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .35rem; align-items: end; }
+.col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.col-v { font-size: .66rem; font-weight: 700; height: 1rem; white-space: nowrap; letter-spacing: -.02em; }
+.col-bar { width: 100%; height: 7rem; display: flex; align-items: flex-end; border-bottom: 2px solid var(--edge); }
+.col-bar i { display: block; width: 100%; background: var(--bar-pri); opacity: .45; border-radius: .4rem .4rem 0 0; }
+.col.now .col-bar i { opacity: 1; }
+.col-l { font-size: .75rem; color: var(--ink2); font-weight: 600; margin-top: .3rem; }
+.col.now .col-l { color: var(--ink); font-weight: 800; }
+
+/* ---------- sincronizzazione ---------- */
+.status { padding: .55rem .9rem; border-radius: .8rem; font-weight: 650; }
+.status.ok { background: var(--cr-soft); color: var(--ink); border-left: 4px solid var(--bar-cr); }
+.status.warn { background: var(--warn-soft); color: var(--ink); border-left: 4px solid var(--warn-edge); }
+.steps { counter-reset: s; display: flex; flex-direction: column; gap: .7rem; }
+.steps li { counter-increment: s; position: relative; padding-left: 2.4rem; min-height: 1.8rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -.05rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--pri-soft); color: var(--primary); font-family: var(--head); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* ---------- benvenuto, chi sei ---------- */
+.wel { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding-top: calc(2rem + env(safe-area-inset-top)); }
+.wel > * + * { margin-top: 0; }
+.wel .logo { width: 6rem; height: 6rem; }
+.wel h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -.02em; }
+.wel .help { max-width: 22rem; }
+.feat { display: flex; flex-direction: column; gap: .7rem; text-align: left; width: 100%; max-width: 24rem; }
+.feat li { display: flex; align-items: center; gap: .8rem; }
+.feat .ico { color: var(--primary); width: 1.6rem; height: 1.6rem; }
+.wel .stackbtn { width: 100%; max-width: 24rem; margin-top: .6rem; }
+.whogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .6rem; margin-top: 1rem; }
+.whob { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 1rem .5rem; min-height: 6.5rem; border-radius: 1.1rem; border: 2px solid var(--line); background: var(--surface); font-weight: 700; }
+.whob:hover { border-color: var(--primary); }
+
+/* ---------- barra di navigazione ---------- */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabs-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 4.4rem 1fr 1fr; align-items: end; padding: .15rem .3rem 0; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 3.6rem; padding: .35rem .1rem; text-decoration: none; color: var(--ink2); font-size: .74rem; font-weight: 650; border-radius: var(--r); position: relative; }
+.tab .ico { width: 1.5rem; height: 1.5rem; }
+.tab[aria-current="page"] { color: var(--primary); font-weight: 800; }
+.tab[aria-current="page"]::after { content: ''; position: absolute; top: .1rem; left: 50%; width: 1.4rem; height: .22rem; margin-left: -.7rem; border-radius: 2px; background: var(--primary); }
+.fab { display: flex; align-items: center; justify-content: center; width: 3.7rem; height: 3.7rem; margin: -1.3rem auto .55rem; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 5px var(--surface), 0 8px 16px -6px rgba(18,19,43,.5); text-decoration: none; }
+.fab .ico { width: 1.8rem; height: 1.8rem; stroke-width: 2.6; }
+
+/* ---------- finestre e avvisi ---------- */
+.ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: var(--scrim); }
+.sheet { width: 100%; max-width: 560px; max-height: 90vh; max-height: 90dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: 1.6rem 1.6rem 0 0; padding: 1.2rem 1rem calc(1rem + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.sheet h2 { font-size: 1.35rem; margin-bottom: .7rem; outline: none; }
+.sbody { overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+.sbody > * + * { margin-top: 1rem; }
+.sact { display: flex; flex-direction: column; gap: .6rem; margin-top: 1rem; }
+.toast { position: fixed; left: 50%; bottom: calc(5.6rem + env(safe-area-inset-bottom)); z-index: 30; transform: translate(-50%, 1rem); width: max-content; max-width: calc(100% - 2rem); display: flex; align-items: center; gap: .8rem; padding: .4rem .5rem .4rem 1rem; min-height: 2.9rem; border-radius: 99px; background: var(--toast-bg); color: var(--toast-ink); font-weight: 600; box-shadow: 0 10px 30px -8px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast:not(:has(.toast-btn)) { padding-right: 1rem; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-btn { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 99px; background: transparent; color: var(--toast-act); font-weight: 800; }
+.toast-btn:focus-visible { outline-color: var(--toast-act); }
+
+@media (min-width: 700px) { .sheet { border-radius: 1.6rem; margin-bottom: 4vh; } .ov { align-items: center; } .sheet { margin-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { .track i, .check[aria-checked="true"], .chipb[aria-pressed="true"], .segb[aria-pressed="true"] { forced-color-adjust: none; } }
+
+</style>
+</head>
+<body>
+<div id="app"><main id="main" tabindex="-1"></main></div>
+<nav id="tabs" class="tabs" hidden><div class="tabs-in"></div></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;font-family:sans-serif;font-size:20px">Pari ha bisogno di JavaScript. Attivalo nel browser e ricarica la pagina. / Pari needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
+<script>
+(() => {
+'use strict';
+const I18N = {
+it: {
+  appName: 'Pari', menuLabel: 'Menu principale', tabBalances: 'Saldi', tabExpenses: 'Spese', tabList: 'Lista', houseTab: 'Casa', addExpense: 'Aggiungi una spesa',
+  back: 'Indietro', cancel: 'Annulla', ok: 'Ok', yes: 'Sì', no: 'No', save: 'Salva', edit: 'Modifica', delete: 'Elimina', undo: 'Annulla', next: 'Avanti', leave: 'Esci', stay: 'Resta qui', minus: 'Meno', plus: 'Più', youTag: '(tu)',
+  ghost: 'Ex coinquilino', and: 'e', houseDefault: 'La nostra casa',
+  cat_groceries: 'Alimentari', cat_bills: 'Bollette', cat_rent: 'Affitto', cat_internet: 'Internet', cat_home: 'Per la casa', cat_out: 'Svago', cat_transport: 'Trasporti', cat_other: 'Altro',
+
+  hi: 'Ciao {name}', heroGet: 'Ti devono', heroOwe: 'Devi', heroEven: 'Sei in pari', heroNone: 'Qui non c\'è ancora nessuna spesa',
+  plan_one: 'Basta 1 pagamento per essere pari', plan_other: 'Bastano {n} pagamenti per essere pari', planDoneShort: 'Nessun pagamento da fare',
+  addFirst: 'Aggiungi la prima spesa',
+  storageWarn: 'Il browser non permette di salvare i dati. Quello che scrivi andrà perso quando chiudi la pagina. Controlla di non essere in navigazione privata.',
+  unsent_one: '1 modifica da condividere', unsent_other: '{n} modifiche da condividere', unsentHelp: 'Manda il codice agli altri.',
+  houseTitle: 'Chi ha dato e chi deve', chartOwe: 'Deve', chartEven: 'Pari', chartGet: 'Riceve',
+  balGet: 'Riceve {amount}', balOwe: 'Deve {amount}', balEven: 'In pari',
+  planTitle: 'Per essere pari', planLine: '{from} paga {to}', planPay: 'Segna come pagato', planPayLabel: 'Segna come pagato: {from} dà {amount} a {to}',
+  planConfirmTitle: 'Segnare il pagamento?', planConfirmBody: '{from} ha dato {amount} a {to}. Lo aggiungo allo storico e i saldi si aggiornano.', planConfirmYes: 'Sì, segna',
+  planDone: 'Tutti i conti sono pari. Non c\'è niente da pagare.', addPayment: 'Registra un pagamento', payAdded: 'Pagamento registrato', recentTitle: 'Ultime spese', seeAll: 'Vedi tutte',
+
+  expTitle: 'Spese', segList: 'Elenco', segNums: 'Numeri', searchPh: 'Cerca una spesa', filters: 'Filtri', filterAll: 'Tutte', filterMine: 'Mie',
+  noResults: 'Nessuna spesa trovata.', expEmpty: 'Non hai ancora aggiunto spese.', showMore: 'Mostra altre {n}', monthTotal: 'Totale {amount}',
+  paidBy: 'Ha pagato {name}', recTag: 'fissa', payTag: 'Pagamento', payRow: '{from} ha dato a {to}',
+  youPaidTo: 'Hai pagato {name}', youGotFrom: '{name} ti ha pagato', youGet: 'Ti devono {amount}', youOwe: 'Devi {amount}', onlyYou: 'Solo per te', notYou: 'Non partecipi',
+
+  numAll: 'Tutto', histPrev: 'Mese precedente', histNext: 'Mese successivo', numEmpty: 'Nessuna spesa in questo periodo.', numTotal: 'Spesa totale',
+  numCount_one: '1 spesa', numCount_other: '{n} spese', numSame: 'Come {month}', numMore: '{n}% in più di {month}', numLess: '{n}% in meno di {month}',
+  numCats: 'Dove vanno i soldi', numPeople: 'Chi ha pagato e quanto doveva', legPaid: 'Ha pagato', legShare: 'Sua quota', numMonths: 'Ultimi 6 mesi',
+
+  listTitle: 'Lista della spesa', listSub: 'La vedono tutti, dopo la sincronizzazione.', listPh: 'Cosa manca?', listAdd: 'Aggiungi',
+  listEmpty: 'La lista è vuota. Scrivi qui quello che manca in casa.', listDel: 'Elimina {name}', listToExp: 'Trasforma in spesa ({n})', listClear: 'Togli i presi',
+  listCleared_one: 'Tolto 1 articolo', listCleared_other: 'Tolti {n} articoli',
+
+  housePeople_one: '1 coinquilino', housePeople_other: '{n} coinquilini', houseEdit: 'Casa', houseName: 'Nome della casa', curTitle: 'Valuta',
+  peopleTitle: 'Coinquilini', notHere: 'Non abita più qui', personAdd: 'Aggiungi coinquilino', personEdit: 'Modifica coinquilino', personName: 'Nome', personColor: 'Colore',
+  personLives: 'Abita qui', personUsedHint: 'Ha già delle spese, quindi non si può togliere. Puoi segnare che non abita più qui.', personRemove: 'Togli dalla casa', personRemoved: 'Coinquilino tolto',
+  errName: 'Scrivi un nome.', fixedTitle: 'Spese fisse', fixedCount_one: '1 attiva', fixedCount_other: '{n} attive', syncTitle: 'Sincronizza', syncUpToDate: 'Tutto condiviso',
+  prefsTitle: 'Preferenze', langTitle: 'Lingua', themeTitle: 'Aspetto', themeAuto: 'Automatico', themeLight: 'Chiaro', themeDark: 'Scuro', meTitle: 'Chi sei',
+  dataTitle: 'Dati', dataHelp: 'I dati stanno solo su questo telefono. Ogni tanto salva un file di backup.', exportFile: 'Salva un file di backup', fileSaved: 'File salvato',
+  resetAll: 'Cancella tutto', resetTitle: 'Cancellare tutto?', resetBody: 'Spese, coinquilini e lista spariscono da questo telefono. Gli altri telefoni non cambiano. Non si può annullare.', resetYes: 'Sì, cancella', resetToast: 'Dati cancellati',
+  aboutTitle: 'Informazioni', aboutText: 'Pari divide le spese tra coinquilini. Non ha account e non usa un server: i conti stanno sui vostri telefoni.', aboutFont: 'Caratteri: Bricolage Grotesque e Figtree (licenza OFL).', version: 'Versione {v}',
+
+  formNewExp: 'Nuova spesa', formEditExp: 'Modifica spesa', formNewRec: 'Nuova spesa fissa', formEditRec: 'Modifica spesa fissa',
+  fAmount: 'Importo', fTitle: 'Descrizione', fTitlePh: 'Per esempio bolletta della luce', fCat: 'Categoria', fPayer: 'Chi ha pagato', fWho: 'Per chi', fAll: 'Tutti', fNone: 'Nessuno',
+  splitTitle: 'Come dividere', sEq: 'Uguale', sSh: 'Quote', sPc: '%', sEx: 'Importi', shareHead: 'Su {amount} la divisione è:', shareNoAmount: 'Scrivi l\'importo per vedere le quote.',
+  fDate: 'Data', fNote: 'Nota', fNotePh: 'Facoltativa', fDay: 'Giorno del mese', fDayHint: 'Da 1 a 28, così vale per tutti i mesi.', fStart: 'Parte da', fStartHint: 'Se scegli un mese passato, le spese dei mesi già trascorsi vengono aggiunte subito.', fActive: 'Attiva',
+  errAmount: 'Scrivi un importo maggiore di zero.', errPayer: 'Scegli chi ha pagato.', errWho: 'Scegli almeno una persona.', errNumber: 'Scrivi solo numeri.',
+  errPct: 'Le percentuali fanno {n}%. Devono fare 100%.', errEx: 'Gli importi fanno {n}. Devono fare {total}.', errDate: 'La data non è valida.', errGeneric: 'Non sono riuscito a salvare. Riprova.', errPayPeople: 'Scegli due persone diverse.',
+  exitTitle: 'Uscire senza salvare?', exitBody: 'Le modifiche che hai fatto andranno perse.',
+  expAdded: 'Spesa aggiunta', recAdded: 'Spesa fissa aggiunta', savedToast: 'Salvato', expDeleted: 'Spesa eliminata', recDeleted: 'Spesa fissa eliminata', payDeleted: 'Pagamento eliminato',
+  delExp: 'Elimina la spesa', delExpTitle: 'Eliminare la spesa?', delExpBody: 'Sparisce dai conti di tutti dopo la sincronizzazione. Subito dopo puoi annullare.',
+  delRec: 'Elimina la spesa fissa', delRecTitle: 'Eliminare la spesa fissa?', delRecBody: 'Non verranno più aggiunte spese ogni mese. Quelle già aggiunte restano.',
+  delPay: 'Elimina il pagamento', delPayTitle: 'Eliminare il pagamento?', delPayBody: 'I saldi tornano come prima del pagamento.',
+  payNew: 'Nuovo pagamento', payEdit: 'Modifica pagamento', payFrom: 'Chi ha dato i soldi', payTo: 'A chi',
+  fixedHelp: 'Affitto, internet, bollette: cose che si ripetono ogni mese. Pari le aggiunge da sola nel giorno scelto.', fixedEmpty: 'Nessuna spesa fissa.', fixedAdd: 'Aggiungi spesa fissa', fixedLine: 'Il {day} del mese · paga {name}', paused: 'In pausa',
+
+  syncIntro: 'Ogni coinquilino ha i conti sul proprio telefono. Per allinearli, uno manda il codice e gli altri lo incollano. Si può fare in tutte le direzioni: i conti si uniscono senza perdere niente.',
+  syncSend: 'Manda i conti agli altri', syncSendHelp: 'Premi Condividi e scegli la chat della casa. Se non vedi il pulsante, copia il codice e incollalo in chat.',
+  syncShare: 'Condividi', syncCopy: 'Copia il codice', syncFile: 'Salva un file', syncCopied: 'Codice copiato. Incollalo in chat.', syncCopyFail: 'Non riesco a copiare. Prova con Salva un file.',
+  syncGet: 'Ricevi i conti', syncGetHelp: 'Incolla qui il codice che ti hanno mandato, oppure scegli il file.', syncPaste: 'Incolla qui il codice (inizia con PARI2.)', syncMerge: 'Unisci',
+  syncClip: 'Incolla dagli appunti', syncPick: 'Scegli un file', syncEmpty: 'Incolla prima il codice.', syncNoCodeClip: 'Negli appunti non c\'è un codice di Pari.', syncClipDenied: 'Il telefono non mi lascia leggere gli appunti. Incolla il codice a mano nel riquadro.',
+  syncErrBad: 'Questo codice non è valido o è incompleto. Copialo di nuovo per intero, fino al simbolo ~.', syncErrBig: 'Il codice è troppo grande.', syncErrNo: 'Questo telefono non riesce ad aprire il codice. Chiedi di mandarti un file.',
+  syncNothingTitle: 'Già aggiornato', syncNothing: 'Non c\'era niente di nuovo.', syncDoneTitle: 'Conti uniti',
+  mPeople_one: '1 coinquilino nuovo', mPeople_other: '{n} coinquilini nuovi', mAdded_one: '1 voce nuova', mAdded_other: '{n} voci nuove', mUpdated_one: '1 voce aggiornata', mUpdated_other: '{n} voci aggiornate', mRemoved_one: '1 voce eliminata', mRemoved_other: '{n} voci eliminate',
+  syncOtherTitle: 'Questa è un\'altra casa', syncOtherBody: 'Il codice è della casa "{name}", diversa da quella che hai ora. Se continui, sostituisce tutti i dati di questo telefono.', syncOtherYes: 'Sì, sostituisci',
+  syncHowTitle: 'Come funziona', syncHow1: 'Chi ha aggiunto spese preme Condividi e sceglie la chat della casa.', syncHow2: 'Gli altri aprono il messaggio, copiano tutto e lo incollano in Ricevi i conti.', syncHow3: 'Premono Unisci. Le spese nuove compaiono e i saldi si aggiornano.', syncHow4: 'Se due persone cambiano la stessa spesa, vale l\'ultima modifica.',
+  shareMsg: 'Conti di {house} su Pari. Copia tutto il messaggio e incollalo in Pari, su Casa, Sincronizza.',
+
+  welTitle: 'Pari', welSub: 'Dividi le spese di casa con i coinquilini. Senza account e senza server.', wel1: 'Segni chi ha pagato e per chi', wel2: 'Vedi chi deve quanto e chi deve pagare chi', wel3: 'I conti si passano con un codice, anche su WhatsApp',
+  welCreate: 'Creo una casa', welJoin: 'Entro in una casa con un codice', welNote: 'I dati restano sul tuo telefono.',
+  createT1: 'La tua casa', createT2: 'I coinquilini', createHouse: 'Nome della casa', createHousePh: 'Per esempio Via Roma 12', createMe: 'Il tuo nome', createMates: 'Aggiungi gli altri coinquilini. Basta il nome.', createMatePh: 'Nome del coinquilino',
+  createRemove: 'Togli {name}', createLater: 'Potrai aggiungerne altri più avanti, dalla scheda Casa.', createFinish: 'Inizia', createdToast: 'Casa creata',
+  joinTitle: 'Entra in una casa', joinHelp: 'Chiedi a un coinquilino di aprire Pari, andare su Casa, poi Sincronizza, e di mandarti il codice. Incollalo qui.',
+  whoTitle: 'Chi sei?', whoHelp: 'Scegli il tuo nome nella casa {name}.', whoNew: 'Non ci sei? Aggiungi il tuo nome', whoPh: 'Il tuo nome'
+},
+en: {
+  appName: 'Pari', menuLabel: 'Main menu', tabBalances: 'Balances', tabExpenses: 'Expenses', tabList: 'List', houseTab: 'Home', addExpense: 'Add an expense',
+  back: 'Back', cancel: 'Cancel', ok: 'OK', yes: 'Yes', no: 'No', save: 'Save', edit: 'Edit', delete: 'Delete', undo: 'Undo', next: 'Next', leave: 'Leave', stay: 'Stay here', minus: 'Less', plus: 'More', youTag: '(you)',
+  ghost: 'Former housemate', and: 'and', houseDefault: 'Our place',
+  cat_groceries: 'Groceries', cat_bills: 'Bills', cat_rent: 'Rent', cat_internet: 'Internet', cat_home: 'For the home', cat_out: 'Going out', cat_transport: 'Transport', cat_other: 'Other',
+
+  hi: 'Hi {name}', heroGet: 'You are owed', heroOwe: 'You owe', heroEven: 'You are even', heroNone: 'No expenses here yet',
+  plan_one: '1 payment is enough to settle up', plan_other: '{n} payments are enough to settle up', planDoneShort: 'No payments to make',
+  addFirst: 'Add the first expense',
+  storageWarn: 'Your browser does not allow saving data. What you type will be lost when you close the page. Check that you are not in private browsing.',
+  unsent_one: '1 change to share', unsent_other: '{n} changes to share', unsentHelp: 'Send the code to the others.',
+  houseTitle: 'Who paid and who owes', chartOwe: 'Owes', chartEven: 'Even', chartGet: 'Gets',
+  balGet: 'Gets {amount}', balOwe: 'Owes {amount}', balEven: 'Even',
+  planTitle: 'To settle up', planLine: '{from} pays {to}', planPay: 'Mark as paid', planPayLabel: 'Mark as paid: {from} gives {amount} to {to}',
+  planConfirmTitle: 'Record this payment?', planConfirmBody: '{from} gave {amount} to {to}. I will add it to the history and the balances will update.', planConfirmYes: 'Yes, record it',
+  planDone: 'Everything is even. Nobody has to pay anything.', addPayment: 'Record a payment', payAdded: 'Payment recorded', recentTitle: 'Latest expenses', seeAll: 'See all',
+
+  expTitle: 'Expenses', segList: 'List', segNums: 'Numbers', searchPh: 'Search an expense', filters: 'Filters', filterAll: 'All', filterMine: 'Mine',
+  noResults: 'No expenses found.', expEmpty: 'You have not added any expenses yet.', showMore: 'Show {n} more', monthTotal: 'Total {amount}',
+  paidBy: 'Paid by {name}', recTag: 'fixed', payTag: 'Payment', payRow: '{from} gave to {to}',
+  youPaidTo: 'You paid {name}', youGotFrom: '{name} paid you', youGet: 'You are owed {amount}', youOwe: 'You owe {amount}', onlyYou: 'Just for you', notYou: 'Not included',
+
+  numAll: 'All time', histPrev: 'Previous month', histNext: 'Next month', numEmpty: 'No expenses in this period.', numTotal: 'Total spent',
+  numCount_one: '1 expense', numCount_other: '{n} expenses', numSame: 'Same as {month}', numMore: '{n}% more than {month}', numLess: '{n}% less than {month}',
+  numCats: 'Where the money goes', numPeople: 'Who paid and what they owed', legPaid: 'Paid', legShare: 'Their share', numMonths: 'Last 6 months',
+
+  listTitle: 'Shopping list', listSub: 'Everyone sees it after syncing.', listPh: 'What is missing?', listAdd: 'Add',
+  listEmpty: 'The list is empty. Write here what the home is missing.', listDel: 'Delete {name}', listToExp: 'Turn into an expense ({n})', listClear: 'Remove the bought ones',
+  listCleared_one: 'Removed 1 item', listCleared_other: 'Removed {n} items',
+
+  housePeople_one: '1 housemate', housePeople_other: '{n} housemates', houseEdit: 'Home', houseName: 'Home name', curTitle: 'Currency',
+  peopleTitle: 'Housemates', notHere: 'No longer lives here', personAdd: 'Add a housemate', personEdit: 'Edit housemate', personName: 'Name', personColor: 'Color',
+  personLives: 'Lives here', personUsedHint: 'They already have expenses, so they cannot be removed. You can mark that they no longer live here.', personRemove: 'Remove from the home', personRemoved: 'Housemate removed',
+  errName: 'Write a name.', fixedTitle: 'Fixed expenses', fixedCount_one: '1 active', fixedCount_other: '{n} active', syncTitle: 'Sync', syncUpToDate: 'Everything shared',
+  prefsTitle: 'Preferences', langTitle: 'Language', themeTitle: 'Appearance', themeAuto: 'Automatic', themeLight: 'Light', themeDark: 'Dark', meTitle: 'Who you are',
+  dataTitle: 'Data', dataHelp: 'Your data is only on this phone. Save a backup file now and then.', exportFile: 'Save a backup file', fileSaved: 'File saved',
+  resetAll: 'Delete everything', resetTitle: 'Delete everything?', resetBody: 'Expenses, housemates and the list disappear from this phone. Other phones do not change. This cannot be undone.', resetYes: 'Yes, delete', resetToast: 'Data deleted',
+  aboutTitle: 'About', aboutText: 'Pari splits expenses between housemates. It has no accounts and uses no server: the numbers live on your phones.', aboutFont: 'Fonts: Bricolage Grotesque and Figtree (OFL license).', version: 'Version {v}',
+
+  formNewExp: 'New expense', formEditExp: 'Edit expense', formNewRec: 'New fixed expense', formEditRec: 'Edit fixed expense',
+  fAmount: 'Amount', fTitle: 'Description', fTitlePh: 'For example electricity bill', fCat: 'Category', fPayer: 'Who paid', fWho: 'For whom', fAll: 'Everyone', fNone: 'No one',
+  splitTitle: 'How to split', sEq: 'Equal', sSh: 'Shares', sPc: '%', sEx: 'Amounts', shareHead: 'Of {amount}, the split is:', shareNoAmount: 'Type the amount to see the shares.',
+  fDate: 'Date', fNote: 'Note', fNotePh: 'Optional', fDay: 'Day of the month', fDayHint: 'From 1 to 28, so it works in every month.', fStart: 'Starts in', fStartHint: 'If you pick a past month, the expenses of the months already gone are added right away.', fActive: 'Active',
+  errAmount: 'Type an amount above zero.', errPayer: 'Choose who paid.', errWho: 'Choose at least one person.', errNumber: 'Type numbers only.',
+  errPct: 'The percentages add up to {n}%. They must add up to 100%.', errEx: 'The amounts add up to {n}. They must add up to {total}.', errDate: 'The date is not valid.', errGeneric: 'I could not save. Try again.', errPayPeople: 'Choose two different people.',
+  exitTitle: 'Leave without saving?', exitBody: 'The changes you made will be lost.',
+  expAdded: 'Expense added', recAdded: 'Fixed expense added', savedToast: 'Saved', expDeleted: 'Expense deleted', recDeleted: 'Fixed expense deleted', payDeleted: 'Payment deleted',
+  delExp: 'Delete the expense', delExpTitle: 'Delete the expense?', delExpBody: 'It disappears from everyone\'s numbers after syncing. Right after, you can undo.',
+  delRec: 'Delete the fixed expense', delRecTitle: 'Delete the fixed expense?', delRecBody: 'No more expenses will be added each month. The ones already added stay.',
+  delPay: 'Delete the payment', delPayTitle: 'Delete the payment?', delPayBody: 'The balances go back to how they were before the payment.',
+  payNew: 'New payment', payEdit: 'Edit payment', payFrom: 'Who gave the money', payTo: 'To whom',
+  fixedHelp: 'Rent, internet, bills: things that repeat every month. Pari adds them by itself on the day you choose.', fixedEmpty: 'No fixed expenses.', fixedAdd: 'Add a fixed expense', fixedLine: 'On day {day} of the month · {name} pays', paused: 'Paused',
+
+  syncIntro: 'Each housemate keeps the numbers on their own phone. To line them up, one person sends the code and the others paste it. It works in every direction: the numbers merge and nothing is lost.',
+  syncSend: 'Send the numbers to the others', syncSendHelp: 'Press Share and pick the home chat. If you do not see the button, copy the code and paste it in the chat.',
+  syncShare: 'Share', syncCopy: 'Copy the code', syncFile: 'Save a file', syncCopied: 'Code copied. Paste it in the chat.', syncCopyFail: 'I cannot copy. Try Save a file.',
+  syncGet: 'Receive the numbers', syncGetHelp: 'Paste here the code they sent you, or choose the file.', syncPaste: 'Paste the code here (it starts with PARI2.)', syncMerge: 'Merge',
+  syncClip: 'Paste from clipboard', syncPick: 'Choose a file', syncEmpty: 'Paste the code first.', syncNoCodeClip: 'There is no Pari code in the clipboard.', syncClipDenied: 'The phone does not let me read the clipboard. Paste the code by hand in the box.',
+  syncErrBad: 'This code is not valid or is incomplete. Copy it again in full, up to the ~ symbol.', syncErrBig: 'The code is too big.', syncErrNo: 'This phone cannot open the code. Ask to be sent a file.',
+  syncNothingTitle: 'Already up to date', syncNothing: 'There was nothing new.', syncDoneTitle: 'Numbers merged',
+  mPeople_one: '1 new housemate', mPeople_other: '{n} new housemates', mAdded_one: '1 new item', mAdded_other: '{n} new items', mUpdated_one: '1 item updated', mUpdated_other: '{n} items updated', mRemoved_one: '1 item deleted', mRemoved_other: '{n} items deleted',
+  syncOtherTitle: 'This is another home', syncOtherBody: 'The code is from the home "{name}", which is different from the one you have now. If you continue, it replaces all the data on this phone.', syncOtherYes: 'Yes, replace',
+  syncHowTitle: 'How it works', syncHow1: 'Whoever added expenses presses Share and picks the home chat.', syncHow2: 'The others open the message, copy all of it and paste it in Receive the numbers.', syncHow3: 'They press Merge. New expenses appear and the balances update.', syncHow4: 'If two people change the same expense, the latest edit wins.',
+  shareMsg: 'Numbers for {house} on Pari. Copy the whole message and paste it in Pari, under Home, Sync.',
+
+  welTitle: 'Pari', welSub: 'Split home expenses with your housemates. No account and no server.', wel1: 'Note who paid and for whom', wel2: 'See who owes how much and who should pay whom', wel3: 'The numbers travel as a code, even on WhatsApp',
+  welCreate: 'Create a home', welJoin: 'Join a home with a code', welNote: 'Your data stays on your phone.',
+  createT1: 'Your home', createT2: 'Housemates', createHouse: 'Home name', createHousePh: 'For example 12 Main Street', createMe: 'Your name', createMates: 'Add the other housemates. A name is enough.', createMatePh: 'Housemate name',
+  createRemove: 'Remove {name}', createLater: 'You can add more later, from the Home tab.', createFinish: 'Start', createdToast: 'Home created',
+  joinTitle: 'Join a home', joinHelp: 'Ask a housemate to open Pari, go to Home, then Sync, and send you the code. Paste it here.',
+  whoTitle: 'Who are you?', whoHelp: 'Pick your name in the home {name}.', whoNew: 'Not on the list? Add your name', whoPh: 'Your name'
+}
+};
+
+/* ===== Pari: motore dei conti e dei dati ===== */
+const KEY = 'pari.v1', APP_ID = 'pari', APP_VERSION = '1.0';
+const CATS = ['groceries', 'bills', 'rent', 'internet', 'home', 'out', 'transport', 'other'];
+const NCOLORS = 8, MAX_AMOUNT = 100000000;
+const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF'];
+const MODES = ['eq', 'sh', 'pc', 'ex'];
+const ID_RE = /^[A-Za-z0-9_-]{3,60}$/;
+let LANG = 'it', S = null, storageOk = true, lastU = 0;
+
+/* ---------- testi ---------- */
+function t(key, p) {
+  const d = I18N[LANG] || I18N.it;
+  let s = d[key]; if (s === undefined) s = I18N.it[key];
+  if (s === undefined) return key;
+  if (typeof s !== 'string') return s;
+  return p ? s.replace(/\{(\w+)\}/g, (m, k) => (p[k] !== undefined ? p[k] : m)) : s;
+}
+function tp(key, n, p) { return t(key + (n === 1 ? '_one' : '_other'), Object.assign({ n }, p)); }
+const locale = () => (LANG === 'en' ? 'en-GB' : 'it-IT');
+const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+function list(a) {
+  if (a.length <= 1) return a.join('');
+  return a.slice(0, -1).join(', ') + t('and') + a[a.length - 1];
+}
+
+/* ---------- soldi (sempre in centesimi) ---------- */
+const nfCache = {};
+function fmt(cents, cur) {
+  cur = cur || (S && S.cur) || 'EUR';
+  const k = LANG + cur;
+  const f = nfCache[k] || (nfCache[k] = new Intl.NumberFormat(locale(), { style: 'currency', currency: cur, useGrouping: 'always' }));
+  return f.format(Math.abs(cents) / 100);
+}
+function parseMoney(raw) {
+  const s = String(raw === null || raw === undefined ? '' : raw).replace(/[^\d.,]/g, '');
+  if (!s) return null;
+  const lastDot = s.lastIndexOf('.'), lastCom = s.lastIndexOf(',');
+  const sep = Math.max(lastDot, lastCom);
+  let intPart, dec = '';
+  if (sep < 0) intPart = s;
+  else {
+    const ch = s[sep], after = s.slice(sep + 1), before = s.slice(0, sep), count = s.split(ch).length - 1;
+    const hasOther = s.indexOf(ch === '.' ? ',' : '.') >= 0;
+    if (hasOther) {
+      /* i due simboli insieme: l'ultimo e la virgola dei decimali, l'altro separa le migliaia */
+      if (count !== 1 || after.length > 2 || !/^\d{1,3}([.,]\d{3})+$/.test(before)) return null;
+      intPart = before.replace(/[.,]/g, ''); dec = after;
+    } else if (count === 1 && after.length <= 2) { intPart = before; dec = after; }
+    else {
+      if (!/^\d{1,3}([.,]\d{3})+$/.test(s)) return null;
+      intPart = s.replace(/[.,]/g, '');
+    }
+  }
+  if (intPart.length > 7) return null;
+  const c = parseInt(intPart || '0', 10) * 100 + parseInt((dec + '00').slice(0, 2), 10);
+  return c >= 1 && c <= MAX_AMOUNT ? c : null;
+}
+function centsToInput(c) { const s = (c / 100).toFixed(2); return LANG === 'it' ? s.replace('.', ',') : s; }
+
+/* ---------- date ---------- */
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayKey = () => dkey(new Date());
+function parseKey(k) { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }
+function isKey(k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k) && dkey(parseKey(k)) === k; }
+const isYm = s => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+function ymAdd(ym, n) { const p = ym.split('-').map(Number), d = new Date(p[0], p[1] - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+const dateShort = k => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(parseKey(k));
+const dateLong = k => cap(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(parseKey(k)));
+const monthLabel = ym => cap(new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(parseKey(ym + '-01')));
+const monthName = ym => cap(new Intl.DateTimeFormat(locale(), { month: 'short' }).format(parseKey(ym + '-01')).replace('.', ''));
+
+/* ---------- identificativi e pulizia dei dati ---------- */
+const ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
+function uid(n) {
+  n = n || 9;
+  const a = new Uint8Array(n);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+  let s = ''; for (let i = 0; i < n; i++) s += ALPHA[a[i] % ALPHA.length];
+  return s;
+}
+const str = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
+const int = (v, min, max, def) => (typeof v === 'number' && isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : def);
+/* Importo in centesimi: un numero intero da 1 a 100 milioni, altrimenti 0 (non valido). */
+const money = v => (typeof v === 'number' && isFinite(v) && Math.round(v) >= 1 && Math.round(v) <= MAX_AMOUNT ? Math.round(v) : 0);
+/* Un identificativo valido non puo avere il nome di una proprieta speciale (__proto__, toString...). */
+const isId = v => typeof v === 'string' && ID_RE.test(v) && !(v in Object.prototype);
+function stamp(r) { lastU = Math.max(Date.now(), lastU + 1); r.u = lastU; return r; }
+const sumVals = o => Object.keys(o).reduce((a, k) => a + o[k], 0);
+
+function cleanPerson(p) {
+  if (!p || !isId(p.id)) return null;
+  const name = str(p.name, 30); if (!name) return null;
+  return { id: p.id, name, color: int(p.color, 0, NCOLORS - 1, 0), active: p.active !== false, u: int(p.u, 0, 9e15, 0), del: !!p.del };
+}
+function cleanParts(parts, mode, amount) {
+  if (!parts || typeof parts !== 'object') return null;
+  const out = {}; let n = 0;
+  for (const k of Object.keys(parts)) {
+    if (!isId(k)) continue;
+    let v = parts[k];
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) continue;
+    if (mode === 'eq') v = 1;
+    else if (mode === 'ex') { v = Math.round(v); if (v < 1 || v > MAX_AMOUNT) continue; }
+    else if (mode === 'pc') v = Math.min(100, Math.round(v * 100) / 100);
+    else v = Math.min(1000, Math.round(v * 100) / 100);
+    if (v <= 0) continue;
+    out[k] = v; if (++n > 40) return null;
+  }
+  if (!n) return null;
+  if (mode === 'ex' && sumVals(out) !== amount) return null;
+  if (mode === 'pc' && Math.round(sumVals(out) * 100) !== 10000) return null;
+  return out;
+}
+function cleanExp(e) {
+  if (!e || typeof e !== 'object' || !isId(e.id)) return null;
+  const amount = money(e.amount); if (!amount) return null;
+  if (!isKey(e.date)) return null;
+  const base = { id: e.id, kind: '', u: int(e.u, 0, 9e15, 0), del: !!e.del, by: isId(e.by) ? e.by : null };
+  if (e.kind === 'pay') {
+    if (!isId(e.from) || !isId(e.to) || e.from === e.to) return null;
+    return Object.assign(base, { kind: 'pay', from: e.from, to: e.to, amount, date: e.date, note: str(e.note, 200) });
+  }
+  if (e.kind !== 'exp') return null;
+  if (!MODES.includes(e.mode) || !isId(e.payer)) return null;
+  const parts = cleanParts(e.parts, e.mode, amount); if (!parts) return null;
+  return Object.assign(base, { kind: 'exp', title: str(e.title, 80), amount, date: e.date, cat: CATS.includes(e.cat) ? e.cat : 'other', payer: e.payer, mode: e.mode, parts, note: str(e.note, 200), rec: isId(e.rec) ? e.rec : null });
+}
+function cleanRecur(r) {
+  if (!r || !isId(r.id)) return null;
+  const amount = money(r.amount); if (!amount) return null;
+  if (!MODES.includes(r.mode) || !isId(r.payer) || !isYm(r.start)) return null;
+  const parts = cleanParts(r.parts, r.mode, amount); if (!parts) return null;
+  return { id: r.id, title: str(r.title, 80), amount, cat: CATS.includes(r.cat) ? r.cat : 'other', payer: r.payer, mode: r.mode, parts, day: int(r.day, 1, 28, 1), start: r.start, end: isYm(r.end) ? r.end : null, active: r.active !== false, u: int(r.u, 0, 9e15, 0), del: !!r.del };
+}
+function cleanShop(x) {
+  if (!x || !isId(x.id)) return null;
+  const text = str(x.text, 80); if (!text) return null;
+  return { id: x.id, text, done: !!x.done, by: isId(x.by) ? x.by : null, c: int(x.c, 0, 9e15, 0), u: int(x.u, 0, 9e15, 0), del: !!x.del };
+}
+function better(a, b) { return a.u !== b.u ? a.u > b.u : JSON.stringify(a) > JSON.stringify(b); }
+function dedupe(arr) {
+  const m = new Map();
+  for (const r of arr) { const c = m.get(r.id); if (!c || better(r, c)) m.set(r.id, r); }
+  return [...m.values()];
+}
+function cleanShared(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const take = (src, fn, max) => dedupe((Array.isArray(src) ? src.slice(0, max) : []).map(fn).filter(Boolean));
+  return {
+    gid: isId(raw.gid) ? raw.gid : null, house: str(raw.house, 40), houseU: int(raw.houseU, 0, 9e15, 0), cur: CURRENCIES.includes(raw.cur) ? raw.cur : 'EUR',
+    people: take(raw.people, cleanPerson, 40), exps: take(raw.exps, cleanExp, 30000), recs: take(raw.recs, cleanRecur, 300), shop: take(raw.shop, cleanShop, 3000)
+  };
+}
+
+/* ---------- stato salvato ---------- */
+function guessLang() { return typeof navigator !== 'undefined' && /^en/i.test(navigator.language || '') ? 'en' : 'it'; }
+function defaults() {
+  return { v: 1, lang: guessLang(), theme: 'auto', me: null, welcomed: false, local: { lastShared: 0, lastMerged: 0 }, gid: null, house: '', houseU: 0, cur: 'EUR', people: [], exps: [], recs: [], shop: [] };
+}
+function sanitize(raw) {
+  const s = defaults();
+  if (!raw || typeof raw !== 'object') return s;
+  if (raw.lang === 'en' || raw.lang === 'it') s.lang = raw.lang;
+  if (['auto', 'light', 'dark'].includes(raw.theme)) s.theme = raw.theme;
+  s.welcomed = !!raw.welcomed;
+  s.me = isId(raw.me) ? raw.me : null;
+  if (raw.local && typeof raw.local === 'object') s.local = { lastShared: int(raw.local.lastShared, 0, 9e15, 0), lastMerged: int(raw.local.lastMerged, 0, 9e15, 0) };
+  const sh = cleanShared(raw);
+  if (sh) Object.assign(s, sh);
+  return s;
+}
+function load() {
+  let raw = null;
+  try {
+    const txt = localStorage.getItem(KEY);
+    if (txt) { try { raw = JSON.parse(txt); } catch (e) { try { localStorage.setItem(KEY + '.bad', txt); } catch (e2) { /* niente */ } } }
+  } catch (e) { storageOk = false; }
+  S = sanitize(raw); LANG = S.lang;
+  genRecurring();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOk = true; } catch (e) { storageOk = false; }
+}
+
+/* ---------- coinquilini ---------- */
+const livePeople = () => S.people.filter(p => !p.del);
+const activePeople = () => livePeople().filter(p => p.active);
+function person(id) { return S.people.find(p => p.id === id) || { id, name: t('ghost'), color: 7, active: false, ghost: true }; }
+function myId() { return S.me && livePeople().some(p => p.id === S.me) ? S.me : null; }
+function nextColor() {
+  const used = livePeople().map(p => p.color);
+  for (let i = 0; i < NCOLORS; i++) if (!used.includes(i)) return i;
+  return livePeople().length % NCOLORS;
+}
+function addPerson(name, color) {
+  const nm = str(name, 30); if (!nm) return null;
+  const p = stamp({ id: uid(), name: nm, color: int(color, 0, NCOLORS - 1, nextColor()), active: true, u: 0, del: false });
+  S.people.push(p); save(); return p;
+}
+function editPerson(id, patch) {
+  const p = S.people.find(x => x.id === id); if (!p) return null;
+  const c = cleanPerson(Object.assign({}, p, patch)); if (!c) return null;
+  Object.assign(p, c); stamp(p); save(); return p;
+}
+function personUsed(id) {
+  return S.exps.some(e => !e.del && (e.payer === id || e.from === id || e.to === id || (e.parts && e.parts[id] !== undefined))) ||
+    S.recs.some(r => !r.del && (r.payer === id || r.parts[id] !== undefined));
+}
+function removePerson(id) {
+  const p = S.people.find(x => x.id === id); if (!p || personUsed(id)) return false;
+  p.del = true; stamp(p); if (S.me === id) S.me = null; save(); return true;
+}
+function createHouse(name, myName, others) {
+  S.gid = uid(12); S.house = str(name, 40) || t('houseDefault'); S.houseU = stamp({}).u;
+  S.people = []; const me = addPerson(myName); S.me = me.id;
+  (others || []).forEach(n => addPerson(n));
+  S.welcomed = true; save(); return me;
+}
+function setHouse(name, cur) {
+  S.house = str(name, 40) || S.house;
+  if (CURRENCIES.includes(cur)) S.cur = cur;
+  const r = stamp({}); S.houseU = r.u; save();
+}
+
+/* ---------- spese, pagamenti, spese fisse, lista ---------- */
+function addExp(d) {
+  const e = cleanExp(Object.assign({ id: uid(), kind: 'exp', by: myId() }, d)); if (!e) return null;
+  stamp(e); S.exps.push(e); save(); return e;
+}
+function updateExp(id, d) {
+  const old = S.exps.find(e => e.id === id); if (!old) return null;
+  const e = cleanExp(Object.assign({}, old, d, { id, kind: old.kind })); if (!e) return null;
+  Object.assign(old, e); stamp(old); save(); return old;
+}
+function setExpDeleted(id, del) {
+  const e = S.exps.find(x => x.id === id); if (!e) return false;
+  e.del = !!del; stamp(e); save(); return true;
+}
+function addPay(d) { return addExp(Object.assign({}, d, { kind: 'pay' })); }
+function addRec(d) {
+  const r = cleanRecur(Object.assign({ id: uid(), active: true }, d)); if (!r) return null;
+  stamp(r); S.recs.push(r); genRecurring(); save(); return r;
+}
+function updateRec(id, d) {
+  const old = S.recs.find(r => r.id === id); if (!old) return null;
+  const r = cleanRecur(Object.assign({}, old, d, { id })); if (!r) return null;
+  Object.assign(old, r); stamp(old); genRecurring(); save(); return old;
+}
+function setRecDeleted(id, del) { const r = S.recs.find(x => x.id === id); if (!r) return false; r.del = !!del; stamp(r); save(); return true; }
+function addShop(text) {
+  const x = cleanShop({ id: uid(), text, done: false, by: myId(), c: Date.now() }); if (!x) return null;
+  stamp(x); S.shop.push(x); save(); return x;
+}
+function toggleShop(id) { const x = S.shop.find(s => s.id === id); if (!x) return; x.done = !x.done; stamp(x); save(); }
+function delShop(id) { const x = S.shop.find(s => s.id === id); if (!x) return; x.del = true; stamp(x); save(); }
+function clearDoneShop() { let n = 0; for (const x of S.shop) if (!x.del && x.done) { x.del = true; stamp(x); n++; } if (n) save(); return n; }
+
+function genRecurring(today) {
+  if (!S) return 0;
+  today = today || todayKey();
+  const curYm = today.slice(0, 7), floor = ymAdd(curYm, -23);
+  const have = new Set(S.exps.map(e => e.id)), act = new Set(activePeople().map(p => p.id));
+  let n = 0;
+  for (const r of S.recs) {
+    if (r.del || !r.active) continue;
+    for (let ym = r.start > floor ? r.start : floor; ym <= curYm; ym = ymAdd(ym, 1)) {
+      if (r.end && ym > r.end) break;
+      const date = ym + '-' + pad(r.day), id = 'r-' + r.id + '-' + ym;
+      if (date > today || have.has(id)) continue;
+      const parts = {}; let cut = false;
+      for (const k of Object.keys(r.parts)) { if (act.has(k)) parts[k] = r.parts[k]; else cut = true; }
+      if (!Object.keys(parts).length) continue;
+      const mode = r.mode === 'ex' && cut ? 'sh' : r.mode;
+      const e = cleanExp({ id, kind: 'exp', title: r.title, amount: r.amount, date, cat: r.cat, payer: r.payer, mode, parts, note: '', rec: r.id, by: null, u: 0 });
+      if (!e) continue;
+      S.exps.push(e); have.add(id); n++;
+    }
+  }
+  if (n) save();
+  return n;
+}
+
+/* ---------- divisioni e saldi ---------- */
+/* Divide `amount` in proporzione ai pesi. Il resto in centesimi va a chi ha il resto piu alto:
+   il risultato e uguale su ogni telefono. */
+function splitCents(amount, weights) {
+  const ids = Object.keys(weights).filter(k => weights[k] > 0).sort();
+  const w = ids.map(k => Math.round(weights[k] * 1000));
+  const W = w.reduce((a, b) => a + b, 0);
+  const out = {}; if (!W) return out;
+  const base = [], rem = [];
+  w.forEach((x, i) => {
+    const p = amount * x; let q = Math.floor(p / W), r = p - q * W;
+    while (r < 0) { q--; r += W; }
+    while (r >= W) { q++; r -= W; }
+    base.push(q); rem.push(r);
+  });
+  let left = amount - base.reduce((a, b) => a + b, 0);
+  const order = ids.map((k, i) => i).sort((a, b) => rem[b] - rem[a] || (ids[a] < ids[b] ? -1 : 1));
+  for (let i = 0; left > 0; i = (i + 1) % order.length) { base[order[i]]++; left--; }
+  ids.forEach((k, i) => { out[k] = base[i]; });
+  return out;
+}
+function sharesOf(e) { return e.mode === 'ex' ? Object.assign({}, e.parts) : splitCents(e.amount, e.parts); }
+function balances(list) {
+  list = list || S.exps;
+  const net = {}, paid = {}, owed = {};
+  const add = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+  for (const p of livePeople()) net[p.id] = 0;
+  for (const e of list) {
+    if (e.del) continue;
+    if (e.kind === 'exp') {
+      add(net, e.payer, e.amount); add(paid, e.payer, e.amount);
+      const sh = sharesOf(e);
+      for (const k of Object.keys(sh)) { add(net, k, -sh[k]); add(owed, k, sh[k]); }
+    } else { add(net, e.from, e.amount); add(net, e.to, -e.amount); }
+  }
+  return { net, paid, owed };
+}
+function greedyPlan(items) {
+  const cmp = (a, b) => b.v - a.v || (a.id < b.id ? -1 : 1);
+  const cr = items.filter(x => x.v > 0).map(x => ({ id: x.id, v: x.v })).sort(cmp);
+  const db = items.filter(x => x.v < 0).map(x => ({ id: x.id, v: -x.v })).sort(cmp);
+  const out = [];
+  while (cr.length && db.length) {
+    const c = cr[0], d = db[0], m = Math.min(c.v, d.v);
+    out.push({ from: d.id, to: c.id, amount: m });
+    c.v -= m; d.v -= m;
+    if (!c.v) cr.shift();
+    if (!d.v) db.shift();
+    cr.sort(cmp); db.sort(cmp);
+  }
+  return out;
+}
+/* Pagamenti per pareggiare tutti, il minimo possibile: separa i saldi nel maggior numero
+   di gruppi che si compensano da soli e dentro ogni gruppo paga chi deve a chi riceve. */
+function settlePlan(net) {
+  const items = Object.keys(net).filter(k => net[k] !== 0).sort().map(k => ({ id: k, v: net[k] }));
+  const n = items.length; if (!n) return [];
+  let groups = [items];
+  if (n <= 16 && items.reduce((a, x) => a + x.v, 0) === 0) {
+    const full = (1 << n) - 1, sum = new Array(full + 1).fill(0), dp = new Int16Array(full + 1), prev = new Int8Array(full + 1);
+    for (let m = 1; m <= full; m++) {
+      const low = m & -m, i = 31 - Math.clz32(low);
+      sum[m] = sum[m ^ low] + items[i].v;
+      let best = 0, bi = -1;
+      for (let j = 0; j < n; j++) if (m & (1 << j)) { const d = dp[m ^ (1 << j)]; if (bi < 0 || d > best) { best = d; bi = j; } }
+      dp[m] = best + (sum[m] === 0 ? 1 : 0); prev[m] = bi;
+    }
+    const Z = []; let m = full;
+    while (m) { if (sum[m] === 0) Z.push(m); m ^= (1 << prev[m]); }
+    Z.push(0);
+    groups = [];
+    for (let k = 0; k < Z.length - 1; k++) { const mask = Z[k] & ~Z[k + 1]; groups.push(items.filter((x, i) => mask & (1 << i))); }
+  }
+  const out = [];
+  for (const g of groups) out.push(...greedyPlan(g));
+  out.sort((a, b) => b.amount - a.amount || (a.from < b.from ? -1 : a.from > b.from ? 1 : a.to < b.to ? -1 : 1));
+  return out;
+}
+
+/* ---------- numeri ---------- */
+function statsFor(ym) {
+  const r = { total: 0, count: 0, cats: {}, people: {} };
+  for (const e of S.exps) {
+    if (e.del || e.kind !== 'exp') continue;
+    if (ym && e.date.slice(0, 7) !== ym) continue;
+    r.total += e.amount; r.count++;
+    r.cats[e.cat] = (r.cats[e.cat] || 0) + e.amount;
+    (r.people[e.payer] = r.people[e.payer] || { paid: 0, share: 0 }).paid += e.amount;
+    const sh = sharesOf(e);
+    for (const k of Object.keys(sh)) (r.people[k] = r.people[k] || { paid: 0, share: 0 }).share += sh[k];
+  }
+  return r;
+}
+function monthTotals(endYm, n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) { const ym = ymAdd(endYm, -i); out.push({ ym, total: statsFor(ym).total }); }
+  return out;
+}
+const liveExps = () => S.exps.filter(e => !e.del).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.u - a.u));
+
+/* ---------- unione dei dati di due telefoni ---------- */
+function mergeList(local, inc, res) {
+  const idx = new Map(local.map((r, i) => [r.id, i]));
+  for (const r of inc) {
+    const i = idx.get(r.id);
+    if (i === undefined) { local.push(r); idx.set(r.id, local.length - 1); if (!r.del) res.added++; continue; }
+    const cur = local[i];
+    if (better(r, cur)) {
+      local[i] = r;
+      if (cur.del && !r.del) res.added++; else if (!cur.del && r.del) res.removed++; else if (!r.del) res.updated++;
+    }
+  }
+}
+function incomingCheck(inc) {
+  if (!inc) return 'bad';
+  if (S.gid && inc.gid && S.gid !== inc.gid) return 'other';
+  return 'ok';
+}
+function maxStamp() {
+  let m = S.houseU || 0;
+  for (const k of ['people', 'exps', 'recs', 'shop']) for (const r of S[k]) if (r.u > m) m = r.u;
+  return m;
+}
+function rawUnsent() {
+  const since = S.local.lastShared; let n = 0;
+  for (const k of ['people', 'exps', 'recs', 'shop']) for (const r of S[k]) if (r.u > since) n++;
+  return n;
+}
+function mergeShared(inc) {
+  const res = { added: 0, updated: 0, removed: 0, people: 0 };
+  /* Se prima dell'unione non c'era niente da condividere, quello che arriva e gia noto a chi l'ha mandato. */
+  const hadUnsent = S.houseU > S.local.lastShared || rawUnsent() > 0;
+  if (!S.gid) S.gid = inc.gid || uid(12);
+  if (inc.houseU > S.houseU || (!S.house && inc.house)) { S.house = inc.house; S.cur = inc.cur; S.houseU = Math.max(inc.houseU, S.houseU); }
+  const pr = { added: 0, updated: 0, removed: 0 };
+  mergeList(S.people, inc.people, pr); res.people = pr.added;
+  mergeList(S.exps, inc.exps, res); mergeList(S.recs, inc.recs, res); mergeList(S.shop, inc.shop, res);
+  if (S.me && !S.people.some(p => p.id === S.me && !p.del)) S.me = null;
+  S.welcomed = true;
+  genRecurring();
+  if (!hadUnsent) S.local.lastShared = Math.max(S.local.lastShared, maxStamp());
+  S.local.lastMerged = Date.now(); save();
+  return res;
+}
+function sharedPayload() {
+  return { app: APP_ID, version: 1, exportedAt: Date.now(), gid: S.gid, house: S.house, houseU: S.houseU, cur: S.cur, people: S.people, exps: S.exps, recs: S.recs, shop: S.shop };
+}
+function unsentCount() {
+  if (activePeople().length < 2) return 0;
+  return rawUnsent();
+}
+function markShared() { S.local.lastShared = Math.max(Date.now(), lastU); save(); }
+
+/* ---------- codice di sincronizzazione ---------- */
+function b64u(bytes) {
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  const bin = atob(s), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function pipeBytes(bytes, stream, limit) {
+  const w = stream.writable.getWriter(); w.write(bytes).catch(() => {}); w.close().catch(() => {});
+  const rd = stream.readable.getReader(), parts = []; let total = 0;
+  for (;;) {
+    const r = await rd.read(); if (r.done) break;
+    total += r.value.length; if (limit && total > limit) { rd.cancel().catch(() => {}); throw new Error('big'); }
+    parts.push(r.value);
+  }
+  const out = new Uint8Array(total); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+async function makeCode() {
+  const bytes = new TextEncoder().encode(JSON.stringify(sharedPayload()));
+  if (typeof CompressionStream === 'function') {
+    try { return 'PARI2.' + b64u(await pipeBytes(bytes, new CompressionStream('deflate-raw'), 0)) + '~'; } catch (e) { /* prova senza compressione */ }
+  }
+  return 'PARI1.' + b64u(bytes) + '~';
+}
+/* Accetta il codice, un messaggio che lo contiene o il file JSON. Restituisce i dati puliti o lancia un errore. */
+async function readCode(text) {
+  text = String(text || '');
+  if (text.length > 6000000) throw new Error('big');
+  let json = null;
+  /* Il codice finisce con ~ : un codice tagliato a meta non lo ha. Spazi e a capo dentro il codice si ignorano. */
+  const m = text.match(/PARI([12])\.([A-Za-z0-9_\s-]+?)~/);
+  if (m) {
+    let bytes;
+    try { bytes = unb64u(m[2].replace(/\s+/g, '')); } catch (e) { throw new Error('bad'); }
+    if (m[1] === '2') {
+      if (typeof DecompressionStream !== 'function') throw new Error('nosupport');
+      try { bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'), 12000000); } catch (e) { throw new Error(e && e.message === 'big' ? 'big' : 'bad'); }
+    }
+    try { json = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error('bad'); }
+  } else {
+    const i = text.indexOf('{'), j = text.lastIndexOf('}');
+    if (i < 0 || j <= i) throw new Error('bad');
+    try { json = JSON.parse(text.slice(i, j + 1)); } catch (e) { throw new Error('bad'); }
+  }
+  if (!json || json.app !== APP_ID) throw new Error('bad');
+  const sh = cleanShared(json);
+  if (!sh) throw new Error('bad');
+  return sh;
+}
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) {
+    for (const k of Object.keys(attrs)) {
+      const v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'style' && typeof v === 'object') { for (const a of Object.keys(v)) el.style.setProperty(a.startsWith('--') ? a : a.replace(/[A-Z]/g, m => '-' + m.toLowerCase()), v[a]); }
+      else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, v);
+    }
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function fill(el, kids) {
+  el.replaceChildren(...[kids].flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
+}
+
+const ICONS = {
+  scale: '<path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2L6.8 11M3.5 18l1.2 1.2L6.8 17"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  left: '<path d="M15 5l-7 7 7 7"/>',
+  right: '<path d="M9 5l7 7-7 7"/>',
+  arrow: '<path d="M4 12h16M14 6l6 6-6 6"/>',
+  check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  cross: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  pencil: '<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+  download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+  repeat: '<path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/>',
+  userplus: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2A5 5 0 0 1 21 19"/>',
+  swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+  alert: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.1"/>',
+  sync: '<path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/>',
+  equal: '<path d="M5 9h14M5 15h14"/>',
+  groceries: '<path d="M3 4h2.5l2 11h10l2-8H7"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
+  bills: '<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',
+  rent: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  internet: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><path d="M12 19.5v.1"/>',
+  homecat: '<path d="M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/><path d="M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v6H3z"/><path d="M6 18v2M18 18v2"/>',
+  out: '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.5 1.5-3.5 5-3.5 8h3.5"/>',
+  transport: '<rect x="4" y="3.5" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-3.5M16 21v-3.5"/><path d="M8 14.5v.1M16 14.5v.1"/>',
+  other: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'
+};
+function ico(name, label) {
+  const s = h('span', { class: 'ico', html: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + ICONS[name] + '</svg>' });
+  if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); }
+  return s;
+}
+const catIcon = c => ico(c === 'home' ? 'homecat' : c);
+
+/* Cerchio con l'iniziale del coinquilino. */
+function avatar(p, size) {
+  const ch = [...(p.name || '?')][0].toUpperCase();
+  return h('span', { class: 'av c' + (p.color % NCOLORS) + (size ? ' ' + size : ''), 'aria-hidden': 'true', text: ch });
+}
+
+/* ---------- avviso breve, con un pulsante facoltativo (per annullare) ---------- */
+let toastTimer = 0;
+function toast(msg, action) {
+  const el = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  el.replaceChildren(h('span', { text: msg }));
+  if (action) el.append(h('button', { type: 'button', class: 'toast-btn', text: action.label, onclick: () => { el.classList.remove('on'); action.fn(); } }));
+  el.classList.add('on');
+  toastTimer = setTimeout(() => el.classList.remove('on'), action ? 7000 : 3200);
+}
+
+/* ---------- finestre ---------- */
+let openSheetCount = 0;
+function openSheet(opts) {
+  const prev = document.activeElement;
+  const ov = h('div', { class: 'ov' });
+  const body = h('div', { class: 'sbody' }, opts.body);
+  const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'sheet-t' },
+    h('h2', { id: 'sheet-t', tabindex: '-1', text: opts.title }), body,
+    opts.actions && opts.actions.length ? h('div', { class: 'sact' }, opts.actions) : null);
+  ov.append(sheet);
+  const app = document.getElementById('app'), tabs = document.getElementById('tabs');
+  function close() {
+    document.removeEventListener('keydown', onKey, true);
+    ov.remove(); openSheetCount--;
+    if (!openSheetCount) { app.inert = false; tabs.inert = false; }
+    if (prev && document.contains(prev)) prev.focus({ preventScroll: true });
+    if (opts.onClose) opts.onClose();
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...sheet.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet.querySelector('h2'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  document.addEventListener('keydown', onKey, true);
+  document.body.append(ov); openSheetCount++;
+  app.inert = true; tabs.inert = true;
+  const firstInput = sheet.querySelector('input, textarea');
+  (firstInput || sheet.querySelector('h2')).focus({ preventScroll: true });
+  return { close, sheet };
+}
+function confirmSheet(o) {
+  return new Promise(res => {
+    let done = false;
+    const fin = v => { if (done) return; done = true; res(v); };
+    const sh = openSheet({
+      title: o.title, body: h('p', { text: o.body }),
+      actions: [
+        h('button', { class: 'btn ' + (o.danger ? 'danger' : 'pri'), type: 'button', 'data-act': 'confirm-yes', onclick: () => { fin(true); sh.close(); } }, o.yes),
+        h('button', { class: 'btn sec', type: 'button', 'data-act': 'confirm-no', onclick: () => { fin(false); sh.close(); } }, o.no || t('cancel'))
+      ],
+      onClose: () => fin(false)
+    });
+  });
+}
+
+/* ---------- scelte ---------- */
+/* Gruppo di pulsanti dove ne vale uno solo (come i bottoni radio). */
+function seg(options, value, onPick, label) {
+  const wrap = h('div', { class: 'seg', role: 'group', 'aria-label': label });
+  const draw = cur => fill(wrap, options.map(o => h('button', { type: 'button', class: 'segb', 'aria-pressed': String(o.v === cur), 'data-v': String(o.v), onclick: () => { draw(o.v); onPick(o.v); } }, o.label)));
+  draw(value);
+  return wrap;
+}
+
+/* ---------- selettore con meno e piu ---------- */
+function stepper(o) {
+  let v = o.value;
+  const out = h('output', { class: 'inp step-out', 'aria-live': 'polite', role: 'status', tabindex: '-1' }, String(v));
+  const minus = h('button', { type: 'button', 'aria-label': t('minus') + ': ' + o.label }, ico('minus'));
+  const plus = h('button', { type: 'button', 'aria-label': t('plus') + ': ' + o.label }, ico('plus'));
+  const sync = () => { minus.disabled = !(v > o.min); plus.disabled = !(v < o.max); };
+  const set = x => { v = Math.min(o.max, Math.max(o.min, x)); out.textContent = String(v); sync(); if (o.onChange) o.onChange(v); };
+  minus.addEventListener('click', () => set(v - o.step)); plus.addEventListener('click', () => set(v + o.step));
+  sync();
+  return { el: h('div', { class: 'stepper' }, minus, out, plus), set, get: () => v };
+}
+
+let D = null;                 // bozza di spesa, spesa fissa o pagamento
+let pending = null;           // dati per precompilare una nuova spesa (dalla lista della spesa)
+let lastTab = 'saldi';        // schermata da cui si e aperto un modulo
+const ui = { q: '', cat: '', mine: false, limit: 80, numYm: null, numAll: false };
+let lastAct = -1000, guardKey = '';
+/* Ignora un secondo tocco sullo stesso pulsante entro 0,6 secondi. */
+function guard(key) { const n = performance.now(), k = key || ''; if (k === guardKey && n - lastAct < 600) return false; lastAct = n; guardKey = k; return true; }
+
+function go(path, replace) { if (replace) location.replace('#/' + path); else location.hash = '#/' + path; }
+function rerender(focusSel) { render({ keep: true, focus: focusSel }); }
+const TABS = ['saldi', 'spese', 'lista', 'casa'];
+/* Numero corto per le etichette dei grafici (senza simbolo: la valuta sta nel titolo). */
+const fmtShort = c => new Intl.NumberFormat(locale(), c >= 1000000 ? { notation: 'compact', maximumFractionDigits: 1 } : { maximumFractionDigits: 0, useGrouping: 'always' }).format(Math.abs(c) / 100);
+const catName = c => t('cat_' + c);
+const stripe = s => (s || '').trim();
+/* Nome del mese dentro una frase: minuscolo, con l'anno solo se e diverso da quello del mese confrontato. */
+const monthIn = (ym, ref) => new Intl.DateTimeFormat(locale(), { month: 'long', ...(ym.slice(0, 4) !== ref.slice(0, 4) ? { year: 'numeric' } : {}) }).format(parseKey(ym + '-01'));
+
+function topHead(title, sub, right) {
+  return h('header', { class: 'top' }, h('div', { class: 'top-row' }, h('h1', { tabindex: '-1', text: title }), right || null), sub ? h('p', { class: 'sub', text: sub }) : null);
+}
+function formHead(title, back) {
+  return h('header', { class: 'fhead' },
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'back', 'aria-label': t('back'), onclick: back }, ico('left')),
+    h('h1', { tabindex: '-1', text: title }));
+}
+function field(id, label, input, hint) {
+  return h('div', { class: 'field' }, h('label', { for: id, text: label }), input, hint ? h('p', { class: 'hint', text: hint }) : null);
+}
+function who(p) { return p.id === S.me ? p.name + ' ' + t('youTag') : p.name; }
+
+/* ====================== SALDI ====================== */
+function personBar(p, net, maxAbs) {
+  const v = net[p.id] || 0, pct = maxAbs ? Math.round(Math.abs(v) / maxAbs * 100) : 0;
+  const word = v > 0 ? t('balGet', { amount: fmt(v) }) : v < 0 ? t('balOwe', { amount: fmt(v) }) : t('balEven');
+  return h('div', { class: 'brow', 'data-person': p.id },
+    h('div', { class: 'brow-top' }, avatar(p), h('span', { class: 'bname', text: who(p) }), h('span', { class: 'bval ' + (v > 0 ? 'get' : v < 0 ? 'owe' : 'even'), text: word })),
+    h('div', { class: 'track', 'aria-hidden': 'true' }, v ? h('i', { class: v > 0 ? 'get' : 'owe', style: { width: (pct / 2) + '%' } }) : null));
+}
+function planRow(x, me) {
+  const f = person(x.from), to = person(x.to), mine = x.from === me || x.to === me;
+  return h('div', { class: 'plan' + (mine ? ' mine' : ''), 'data-plan': x.from + '>' + x.to },
+    h('div', { class: 'plan-who' }, avatar(f), h('span', { class: 'ico-arrow' }, ico('arrow')), avatar(to)),
+    h('div', { class: 'plan-txt' }, h('b', { text: fmt(x.amount) }), h('span', { text: t('planLine', { from: who(f), to: who(to) }) })),
+    h('button', { class: 'btn sec small', type: 'button', 'data-act': 'pay', 'aria-label': t('planPayLabel', { from: f.name, to: to.name, amount: fmt(x.amount) }), onclick: () => confirmPay(x) }, ico('check'), t('planPay')));
+}
+function confirmPay(x) {
+  if (!guard('pay')) return;
+  confirmSheet({ title: t('planConfirmTitle'), body: t('planConfirmBody', { from: person(x.from).name, to: person(x.to).name, amount: fmt(x.amount) }), yes: t('planConfirmYes') }).then(ok => {
+    if (!ok) return;
+    const e = addPay({ from: x.from, to: x.to, amount: x.amount, date: todayKey() });
+    if (!e) return;
+    toast(t('payAdded'), { label: t('undo'), fn: () => { setExpDeleted(e.id, true); rerender(); } });
+    rerender();
+  });
+}
+function viewSaldi() {
+  const me = myId(), B = balances(), net = B.net, plan = settlePlan(net), list = liveExps();
+  const myNet = me ? net[me] || 0 : 0, mood = myNet > 0 ? 'get' : myNet < 0 ? 'owe' : 'even';
+  const hero = h('section', { class: 'hero ' + mood },
+    h('h1', { class: 'hi', tabindex: '-1', text: t('hi', { name: me ? person(me).name : '' }) + ' · ' + S.house }),
+    h('p', { class: 'hl', text: list.length ? (mood === 'get' ? t('heroGet') : mood === 'owe' ? t('heroOwe') : t('heroEven')) : t('heroNone') }),
+    list.length && mood !== 'even' ? h('p', { class: 'big', 'data-f': 'mynet', text: fmt(myNet) }) : null,
+    list.length ? h('p', { class: 'hs', text: plan.length ? tp('plan', plan.length) : t('planDoneShort') }) : h('a', { class: 'btn pri', href: '#/spesa/nuova', 'data-act': 'add-first' }, ico('plus'), t('addFirst')));
+  const body = h('div', { class: 'body' });
+  if (!storageOk) body.append(h('div', { class: 'warnbox', role: 'alert', text: t('storageWarn') }));
+  const un = unsentCount();
+  if (un > 0) body.append(h('a', { class: 'note', href: '#/sync', 'data-f': 'unsent' }, ico('sync'), h('span', null, h('b', { text: tp('unsent', un) }), ' ', t('unsentHelp')), ico('right')));
+  const people = livePeople().filter(p => p.active || (net[p.id] || 0) !== 0);
+  const maxAbs = Math.max(0, ...people.map(p => Math.abs(net[p.id] || 0)));
+  if (list.length || people.length > 1) {
+    body.append(h('section', { class: 'card', 'aria-labelledby': 'h-bal' },
+      h('h2', { id: 'h-bal', text: t('houseTitle') }),
+      h('div', { class: 'axis-lbl', 'aria-hidden': 'true' }, h('span', { text: t('chartOwe') }), h('b', { text: t('chartEven') }), h('span', { text: t('chartGet') })),
+      people.map(p => personBar(p, net, maxAbs))));
+  }
+  if (list.length) {
+    body.append(h('section', { class: 'card', 'aria-labelledby': 'h-plan' },
+      h('h2', { id: 'h-plan', text: t('planTitle') }),
+      plan.length ? [h('p', { class: 'muted', text: tp('plan', plan.length) }), plan.slice().sort((a, b) => ((b.from === me || b.to === me) - (a.from === me || a.to === me))).map(x => planRow(x, me))]
+        : h('p', { class: 'even-msg', text: t('planDone') }),
+      h('button', { class: 'btn quiet', type: 'button', 'data-act': 'add-pay', onclick: () => go('pagamento/nuovo') }, ico('swap'), t('addPayment'))));
+    body.append(h('section', { class: 'card', 'aria-labelledby': 'h-rec' },
+      h('h2', { id: 'h-rec', text: t('recentTitle') }),
+      list.slice(0, 3).map(expRow),
+      h('a', { class: 'btn quiet', href: '#/spese', text: t('seeAll') })));
+  }
+  return [hero, body];
+}
+
+/* ====================== SPESE ====================== */
+function myShare(e, me) { return sharesOf(e)[me] || 0; }
+function expRow(e) {
+  const me = myId();
+  if (e.kind === 'pay') {
+    const f = person(e.from), to = person(e.to);
+    const st = e.from === me ? t('youPaidTo', { name: to.name }) : e.to === me ? t('youGotFrom', { name: f.name }) : t('payTag');
+    return h('a', { class: 'row', href: '#/pagamento/' + e.id, 'data-exp': e.id },
+      h('span', { class: 'row-ic pay' }, ico('swap')),
+      h('span', { class: 'row-main' }, h('b', { text: t('payRow', { from: f.name, to: to.name }) }), h('span', { class: 'row-sub', text: dateShort(e.date) + (e.note ? ' · ' + e.note : '') })),
+      h('span', { class: 'row-amt' }, h('b', { text: fmt(e.amount) }), h('span', { class: 'row-st', text: st })));
+  }
+  const pyr = person(e.payer), sh = me ? myShare(e, me) : 0;
+  let st, cls = 'none';
+  if (!me) { st = ''; }
+  else if (e.payer === me) { const x = e.amount - sh; if (x > 0) { st = t('youGet', { amount: fmt(x) }); cls = 'get'; } else { st = t('onlyYou'); } }
+  else if (sh > 0) { st = t('youOwe', { amount: fmt(sh) }); cls = 'owe'; }
+  else st = t('notYou');
+  return h('a', { class: 'row', href: '#/spesa/' + e.id, 'data-exp': e.id },
+    h('span', { class: 'row-ic c-' + e.cat }, catIcon(e.cat)),
+    h('span', { class: 'row-main' }, h('b', { text: e.title || catName(e.cat) }), h('span', { class: 'row-sub', text: t('paidBy', { name: pyr.name }) + ' · ' + dateShort(e.date) + (e.rec ? ' · ' + t('recTag') : '') })),
+    h('span', { class: 'row-amt' }, h('b', { text: fmt(e.amount) }), h('span', { class: 'row-st ' + cls, text: st })));
+}
+function filterExps() {
+  const me = myId(), q = ui.q.trim().toLowerCase();
+  return liveExps().filter(e => {
+    if (ui.cat && (e.kind !== 'exp' || e.cat !== ui.cat)) return false;
+    if (ui.mine && me && !(e.kind === 'exp' ? (e.payer === me || (e.parts && e.parts[me] !== undefined)) : (e.from === me || e.to === me))) return false;
+    if (!q) return true;
+    const hay = e.kind === 'exp' ? [e.title, e.note, catName(e.cat), person(e.payer).name] : [e.note, person(e.from).name, person(e.to).name, t('payTag')];
+    return hay.join(' ').toLowerCase().includes(q);
+  });
+}
+function drawList(box) {
+  const items = filterExps(), shown = items.slice(0, ui.limit), nodes = [];
+  if (!liveExps().length) nodes.push(h('div', { class: 'card empty' }, h('p', { text: t('expEmpty') }), h('a', { class: 'btn pri', href: '#/spesa/nuova' }, ico('plus'), t('addFirst'))));
+  else if (!items.length) nodes.push(h('p', { class: 'muted center', 'data-f': 'noresults', text: t('noResults') }));
+  let ym = '', group = null;
+  for (const e of shown) {
+    const m = e.date.slice(0, 7);
+    if (m !== ym) {
+      ym = m;
+      const tot = items.filter(x => x.kind === 'exp' && x.date.slice(0, 7) === m).reduce((a, x) => a + x.amount, 0);
+      nodes.push(h('div', { class: 'mhead' }, h('h2', { text: monthLabel(m) }), h('span', { text: t('monthTotal', { amount: fmt(tot) }) })));
+      group = h('div', { class: 'card list' }); nodes.push(group);
+    }
+    group.append(expRow(e));
+  }
+  if (items.length > shown.length) nodes.push(h('button', { class: 'btn sec', type: 'button', 'data-act': 'more', onclick: () => { ui.limit += 80; drawList(box); } }, t('showMore', { n: items.length - shown.length })));
+  fill(box, nodes);
+}
+function viewExpenses(r) {
+  const nums = r.a === 'numeri';
+  lastTab = 'spese';
+  const hdr = topHead(t('expTitle'), null, null);
+  const body = h('div', { class: 'body' });
+  body.append(seg([{ v: 'list', label: t('segList') }, { v: 'nums', label: t('segNums') }], nums ? 'nums' : 'list', v => go(v === 'nums' ? 'spese/numeri' : 'spese'), t('expTitle')));
+  if (nums) { body.append(...viewNumbers()); return [hdr, body]; }
+  const box = h('div', { class: 'listbox' });
+  const search = h('input', { class: 'inp', id: 'q', type: 'search', placeholder: t('searchPh'), 'aria-label': t('searchPh'), value: ui.q, autocomplete: 'off', oninput: e => { ui.q = e.target.value; ui.limit = 80; drawList(box); } });
+  const chips = h('div', { class: 'chips scroll', role: 'group', 'aria-label': t('filters') });
+  const drawChips = () => fill(chips, [
+    h('button', { class: 'chipb', type: 'button', 'aria-pressed': String(!ui.cat && !ui.mine), 'data-f': 'all', onclick: () => { ui.cat = ''; ui.mine = false; ui.limit = 80; drawChips(); drawList(box); } }, t('filterAll')),
+    h('button', { class: 'chipb', type: 'button', 'aria-pressed': String(ui.mine), 'data-f': 'mine', onclick: () => { ui.mine = !ui.mine; ui.limit = 80; drawChips(); drawList(box); } }, t('filterMine')),
+    CATS.map(c => h('button', { class: 'chipb', type: 'button', 'aria-pressed': String(ui.cat === c), 'data-cat': c, onclick: () => { ui.cat = ui.cat === c ? '' : c; ui.limit = 80; drawChips(); drawList(box); } }, catName(c)))]);
+  drawChips(); drawList(box);
+  body.append(h('div', { class: 'searchbox' }, ico('search'), search), chips, box);
+  return [hdr, body];
+}
+
+/* ====================== NUMERI ====================== */
+function viewNumbers() {
+  const cur = todayKey().slice(0, 7);
+  if (!ui.numYm) ui.numYm = cur;
+  if (ui.numYm > cur) ui.numYm = cur;
+  const ym = ui.numAll ? null : ui.numYm, st = statsFor(ym), out = [];
+  const nav = h('div', { class: 'mnav' },
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'prev', 'aria-label': t('histPrev'), disabled: ui.numAll, onclick: () => { ui.numYm = ymAdd(ui.numYm, -1); rerender(); } }, ico('left')),
+    h('h2', { text: ui.numAll ? t('numAll') : monthLabel(ui.numYm), 'aria-live': 'polite' }),
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'next', 'aria-label': t('histNext'), disabled: ui.numAll || ui.numYm >= cur, onclick: () => { ui.numYm = ymAdd(ui.numYm, 1); rerender(); } }, ico('right')));
+  out.push(nav, h('div', { class: 'chips' }, h('button', { class: 'chipb', type: 'button', 'data-act': 'all', 'aria-pressed': String(ui.numAll), onclick: () => { ui.numAll = !ui.numAll; rerender('[data-act="all"]'); } }, t('numAll'))));
+  if (!st.count) { out.push(h('div', { class: 'card empty' }, h('p', { text: t('numEmpty') }))); return out; }
+  const prev = ym ? statsFor(ymAdd(ym, -1)).total : 0;
+  let delta = null;
+  if (ym && prev > 0) { const pc = Math.round((st.total - prev) / prev * 100); if (Math.abs(pc) <= 999) delta = pc === 0 ? t('numSame', { month: monthIn(ymAdd(ym, -1), ym) }) : t(pc > 0 ? 'numMore' : 'numLess', { n: Math.abs(pc), month: monthIn(ymAdd(ym, -1), ym) }); }
+  out.push(h('section', { class: 'card stat-total' }, h('p', { class: 'muted', text: t('numTotal') }), h('p', { class: 'big', 'data-f': 'total', text: fmt(st.total) }), h('p', { class: 'muted', text: tp('numCount', st.count) + (delta ? ' · ' + delta : '') })));
+  const cats = Object.keys(st.cats).sort((a, b) => st.cats[b] - st.cats[a]), maxC = st.cats[cats[0]];
+  out.push(h('section', { class: 'card', 'aria-labelledby': 'h-cat' }, h('h2', { id: 'h-cat', text: t('numCats') }),
+    cats.map(c => h('div', { class: 'hbar', 'data-cat': c },
+      h('div', { class: 'hbar-top' }, h('span', { class: 'row-ic sm c-' + c }, catIcon(c)), h('span', { class: 'hbar-name', text: catName(c) }), h('b', { text: fmt(st.cats[c]) }), h('span', { class: 'muted pct', text: Math.round(st.cats[c] / st.total * 100) + '%' })),
+      h('div', { class: 'track bar', 'aria-hidden': 'true' }, h('i', { class: 'pri', style: { width: Math.max(2, st.cats[c] / maxC * 100) + '%' } }))))));
+  const ppl = Object.keys(st.people).sort((a, b) => st.people[b].paid - st.people[a].paid), maxP = Math.max(...ppl.map(k => Math.max(st.people[k].paid, st.people[k].share)));
+  out.push(h('section', { class: 'card', 'aria-labelledby': 'h-ppl' }, h('h2', { id: 'h-ppl', text: t('numPeople') }),
+    h('div', { class: 'legend' }, h('span', null, h('i', { class: 'sw pri' }), t('legPaid')), h('span', null, h('i', { class: 'sw alt' }), t('legShare'))),
+    ppl.map(k => { const p = person(k), v = st.people[k]; return h('div', { class: 'pbar', 'data-person': k },
+      h('div', { class: 'brow-top' }, avatar(p), h('span', { class: 'bname', text: who(p) })),
+      h('div', { class: 'hbar2' }, h('div', { class: 'track bar', 'aria-hidden': 'true' }, h('i', { class: 'pri', style: { width: Math.max(v.paid ? 2 : 0, v.paid / maxP * 100) + '%' } })), h('b', { text: fmt(v.paid) })),
+      h('div', { class: 'hbar2' }, h('div', { class: 'track bar', 'aria-hidden': 'true' }, h('i', { class: 'alt', style: { width: Math.max(v.share ? 2 : 0, v.share / maxP * 100) + '%' } })), h('b', { text: fmt(v.share) }))); })));
+  const mt = monthTotals(ym || cur, 6), maxM = Math.max(1, ...mt.map(x => x.total));
+  out.push(h('section', { class: 'card', 'aria-labelledby': 'h-mon' }, h('h2', { id: 'h-mon', text: t('numMonths') + ' (' + S.cur + ')' }),
+    h('div', { class: 'cols' }, mt.map(x => h('div', { class: 'col' + (x.ym === (ym || cur) ? ' now' : ''), 'data-ym': x.ym },
+      h('span', { class: 'col-v', text: x.total ? fmtShort(x.total) : '' }), h('div', { class: 'col-bar' }, h('i', { style: { height: Math.max(x.total ? 4 : 0, x.total / maxM * 100) + '%' } })), h('span', { class: 'col-l', text: monthName(x.ym) }))))));
+  return out;
+}
+
+/* ====================== LISTA DELLA SPESA ====================== */
+function viewList() {
+  lastTab = 'lista';
+  const items = S.shop.filter(x => !x.del).sort((a, b) => (a.c - b.c) || (a.id < b.id ? -1 : 1));
+  const todo = items.filter(x => !x.done), done = items.filter(x => x.done);
+  const hdr = topHead(t('listTitle'), t('listSub'));
+  const body = h('div', { class: 'body' });
+  const inp = h('input', { class: 'inp', id: 'shop-add', type: 'text', maxlength: '80', autocomplete: 'off', enterkeyhint: 'done', placeholder: t('listPh'), 'aria-label': t('listPh') });
+  const add = () => { const v = stripe(inp.value); if (!v) { inp.focus(); return; } if (!addShop(v)) return; rerender('#shop-add'); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  body.append(h('div', { class: 'addrow' }, inp, h('button', { class: 'btn pri', type: 'button', 'data-act': 'shop-add', onclick: add }, ico('plus'), t('listAdd'))));
+  const row = x => h('div', { class: 'shop' + (x.done ? ' done' : ''), 'data-shop': x.id },
+    h('button', { class: 'check', type: 'button', role: 'checkbox', 'aria-checked': String(x.done), 'aria-label': x.text, 'data-act': 'toggle', onclick: () => { toggleShop(x.id); rerender('[data-shop="' + x.id + '"] [data-act="toggle"]'); } }, ico('check')),
+    h('span', { class: 'shop-t', text: x.text }),
+    h('button', { class: 'iconbtn', type: 'button', 'data-act': 'del', 'aria-label': t('listDel', { name: x.text }), onclick: () => { delShop(x.id); rerender('#shop-add'); } }, ico('cross')));
+  if (!items.length) body.append(h('div', { class: 'card empty' }, ico('list'), h('p', { text: t('listEmpty') })));
+  else body.append(h('div', { class: 'card list' }, todo.map(row), done.length && todo.length ? h('div', { class: 'divider' }) : null, done.map(row)));
+  if (done.length) {
+    body.append(h('button', { class: 'btn pri', type: 'button', 'data-act': 'to-exp', onclick: () => { pending = { title: done.map(x => x.text).join(', ').slice(0, 80), fromShop: done.map(x => x.id), cat: 'groceries' }; go('spesa/nuova'); } }, ico('receipt'), t('listToExp', { n: done.length })),
+      h('button', { class: 'btn sec', type: 'button', 'data-act': 'clear', onclick: () => { const n = clearDoneShop(); toast(tp('listCleared', n)); rerender('#shop-add'); } }, t('listClear')));
+  }
+  return [hdr, body];
+}
+
+/* ====================== CASA ====================== */
+function personSheet(p) {
+  const isNew = !p;
+  let name = p ? p.name : '', color = p ? p.color : nextColor(), active = p ? p.active : true;
+  const nameIn = h('input', { class: 'inp', id: 'pn', type: 'text', maxlength: '30', autocomplete: 'off', value: name, oninput: e => { name = e.target.value; err.hidden = true; } });
+  const err = h('p', { class: 'err', role: 'alert', hidden: true, text: t('errName') });
+  const sw = h('div', { class: 'swatches', role: 'group', 'aria-label': t('personColor') });
+  const drawSw = () => fill(sw, Array.from({ length: NCOLORS }, (_, i) => h('button', { type: 'button', class: 'swb c' + i, 'aria-pressed': String(color === i), 'aria-label': String(i + 1), 'data-color': String(i), onclick: () => { color = i; drawSw(); } }, ico('check'))));
+  drawSw();
+  const used = p ? personUsed(p.id) : false;
+  const kids = [field('pn', t('personName'), nameIn), h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('personColor') }), sw)];
+  if (p) {
+    kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('personLives') }), seg([{ v: 'y', label: t('yes') }, { v: 'n', label: t('no') }], active ? 'y' : 'n', v => { active = v === 'y'; }, t('personLives'))));
+    kids.push(used ? h('p', { class: 'hint', text: t('personUsedHint') }) : h('button', { class: 'btn danger', type: 'button', 'data-act': 'p-remove', onclick: () => { if (removePerson(p.id)) { sh.close(); toast(t('personRemoved')); rerender(); } } }, ico('trash'), t('personRemove')));
+  }
+  kids.push(err);
+  const sh = openSheet({
+    title: isNew ? t('personAdd') : t('personEdit'), body: kids,
+    actions: [h('button', { class: 'btn pri', type: 'button', 'data-act': 'p-save', onclick: () => {
+      if (!stripe(name)) { err.hidden = false; nameIn.focus(); return; }
+      if (isNew) addPerson(name, color); else editPerson(p.id, { name: stripe(name), color, active });
+      sh.close(); rerender();
+    } }, ico('check'), t('save')), h('button', { class: 'btn sec', type: 'button', onclick: () => sh.close() }, t('cancel'))]
+  });
+}
+function houseSheet() {
+  let name = S.house, cur = S.cur;
+  const nameIn = h('input', { class: 'inp', id: 'hn', type: 'text', maxlength: '40', autocomplete: 'off', value: name, oninput: e => { name = e.target.value; } });
+  const sh = openSheet({
+    title: t('houseEdit'),
+    body: [field('hn', t('houseName'), nameIn), h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('curTitle') }), seg(CURRENCIES.map(c => ({ v: c, label: c })), cur, v => { cur = v; }, t('curTitle')))],
+    actions: [h('button', { class: 'btn pri', type: 'button', 'data-act': 'h-save', onclick: () => { setHouse(stripe(name) || S.house, cur); sh.close(); rerender(); } }, ico('check'), t('save')), h('button', { class: 'btn sec', type: 'button', onclick: () => sh.close() }, t('cancel'))]
+  });
+}
+function exportFile() {
+  const name = 'pari-' + todayKey() + '.json', file = new File([JSON.stringify(sharedPayload())], name, { type: 'application/json' });
+  const url = URL.createObjectURL(file), a = h('a', { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  markShared(); toast(t('fileSaved'));
+}
+function viewHouse() {
+  lastTab = 'casa';
+  const hdr = topHead(t('houseTab'));
+  const body = h('div', { class: 'body' }), me = myId(), un = unsentCount();
+  body.append(h('section', { class: 'card house' }, h('div', null, h('h2', { text: S.house }), h('p', { class: 'muted', text: tp('housePeople', activePeople().length) + ' · ' + S.cur })),
+    h('button', { class: 'btn sec small', type: 'button', 'data-act': 'house-edit', onclick: houseSheet }, ico('pencil'), t('edit'))));
+  body.append(h('section', { class: 'card', 'aria-labelledby': 'h-ppl' }, h('h2', { id: 'h-ppl', text: t('peopleTitle') }),
+    livePeople().map(p => h('button', { class: 'row plain', type: 'button', 'data-person': p.id, onclick: () => personSheet(p) }, avatar(p), h('span', { class: 'row-main' }, h('b', { text: who(p) }), p.active ? null : h('span', { class: 'row-sub', text: t('notHere') })), ico('pencil'))),
+    h('button', { class: 'btn sec', type: 'button', 'data-act': 'p-add', onclick: () => personSheet(null) }, ico('userplus'), t('personAdd'))));
+  body.append(h('section', { class: 'card list' },
+    h('a', { class: 'row', href: '#/sync', 'data-act': 'to-sync' }, h('span', { class: 'row-ic' }, ico('sync')), h('span', { class: 'row-main' }, h('b', { text: t('syncTitle') }), h('span', { class: 'row-sub', text: un ? tp('unsent', un) : t('syncUpToDate') })), ico('right')),
+    h('a', { class: 'row', href: '#/fisse', 'data-act': 'to-rec' }, h('span', { class: 'row-ic' }, ico('repeat')), h('span', { class: 'row-main' }, h('b', { text: t('fixedTitle') }), h('span', { class: 'row-sub', text: tp('fixedCount', S.recs.filter(r => !r.del && r.active).length) })), ico('right'))));
+  body.append(h('section', { class: 'card', 'aria-labelledby': 'h-pref' }, h('h2', { id: 'h-pref', text: t('prefsTitle') }),
+    h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('langTitle') }), seg([{ v: 'it', label: 'Italiano' }, { v: 'en', label: 'English' }], S.lang, v => { S.lang = v; LANG = v; save(); applyPrefs(); rerender('[data-v="' + v + '"]'); }, t('langTitle'))),
+    h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('themeTitle') }), seg([{ v: 'auto', label: t('themeAuto') }, { v: 'light', label: t('themeLight') }, { v: 'dark', label: t('themeDark') }], S.theme, v => { S.theme = v; save(); applyPrefs(); }, t('themeTitle'))),
+    h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('meTitle') }), h('div', { class: 'chips', role: 'group', 'aria-label': t('meTitle') }, livePeople().map(p => h('button', { class: 'chipb who', type: 'button', 'aria-pressed': String(p.id === me), 'data-me': p.id, onclick: () => { S.me = p.id; save(); rerender('[data-me="' + p.id + '"]'); } }, avatar(p), p.name))))));
+  body.append(h('section', { class: 'card', 'aria-labelledby': 'h-data' }, h('h2', { id: 'h-data', text: t('dataTitle') }), h('p', { class: 'muted', text: t('dataHelp') }),
+    h('div', { class: 'btnrow' },
+      h('button', { class: 'btn sec', type: 'button', 'data-act': 'export', onclick: exportFile }, ico('download'), t('exportFile')),
+      h('button', { class: 'btn danger', type: 'button', 'data-act': 'reset', onclick: () => confirmSheet({ title: t('resetTitle'), body: t('resetBody'), yes: t('resetYes'), danger: true }).then(ok => {
+        if (!ok) return;
+        const keep = { lang: S.lang, theme: S.theme }; S = defaults(); Object.assign(S, keep); S.welcomed = false; D = null; save(); toast(t('resetToast')); go('benvenuto');
+      }) }, ico('trash'), t('resetAll')))));
+  body.append(h('section', { class: 'card about' }, h('h2', { text: t('aboutTitle') }), h('p', { text: t('aboutText') }), h('p', { class: 'ver', text: t('aboutFont') }), h('p', { class: 'ver', text: t('version', { v: APP_VERSION }) })));
+  return [hdr, body];
+}
+
+/* ====================== MODULO SPESA / SPESA FISSA ====================== */
+const num = s => { const x = String(s === undefined ? '' : s).trim().replace(',', '.'); if (!x) return 0; return /^\d*\.?\d+$/.test(x) ? parseFloat(x) : NaN; };
+const moneyZero = s => { const x = String(s === undefined ? '' : s).trim(); if (!x || /^0*[.,]?0*$/.test(x)) return 0; return parseMoney(x) || NaN; };
+const eqVals = (ids, mode, amount) => {
+  if (mode === 'sh') return Object.fromEntries(ids.map(k => [k, '1']));
+  const total = mode === 'pc' ? 10000 : amount || 0, parts = splitCents(total, Object.fromEntries(ids.map(k => [k, 1])));
+  return Object.fromEntries(ids.map(k => [k, mode === 'pc' ? String(parts[k] / 100).replace('.', LANG === 'it' ? ',' : '.') : (amount ? centsToInput(parts[k]) : '')]));
+};
+function newDraft(kind) {
+  const act = activePeople(), today = todayKey();
+  const d = { kind, id: null, amount: '', title: '', cat: 'groceries', payer: myId() || (act[0] && act[0].id) || null, who: {}, split: 'eq', vals: {}, date: today, note: '', day: Math.min(28, parseInt(today.slice(8), 10)), start: today.slice(0, 7), active: true, fromShop: [], dirty: false, orig: null };
+  act.forEach(p => { d.who[p.id] = true; });
+  if (kind === 'exp' && pending) { d.title = pending.title || ''; d.cat = pending.cat || d.cat; d.fromShop = pending.fromShop || []; d.dirty = true; }
+  pending = null;
+  return d;
+}
+function draftFrom(kind, rec) {
+  const d = newDraft(kind); d.id = rec.id; d.amount = centsToInput(rec.amount); d.title = rec.title; d.cat = rec.cat; d.payer = rec.payer; d.split = rec.mode; d.who = {}; d.vals = {};
+  d.note = rec.note || ''; d.date = rec.date || d.date; d.day = rec.day || d.day; d.start = rec.start || d.start; d.active = rec.active !== false; d.dirty = false; d.fromShop = [];
+  for (const k of Object.keys(rec.parts)) {
+    d.who[k] = true;
+    d.vals[k] = rec.mode === 'ex' ? centsToInput(rec.parts[k]) : rec.mode === 'eq' ? '1' : String(rec.parts[k]).replace('.', LANG === 'it' ? ',' : '.');
+  }
+  return d;
+}
+/* Quote di ciascuno secondo la bozza: { ok, parts, shares, err } */
+function draftParts() {
+  const amount = parseMoney(D.amount), ids = Object.keys(D.who).filter(k => D.who[k]);
+  if (!ids.length) return { ok: false, err: t('errWho') };
+  const parts = {};
+  if (D.split === 'eq') ids.forEach(k => { parts[k] = 1; });
+  else if (D.split === 'sh') { for (const k of ids) { const v = num(D.vals[k]); if (isNaN(v)) return { ok: false, err: t('errNumber') }; if (v > 0) parts[k] = v; } }
+  else if (D.split === 'pc') {
+    for (const k of ids) { const v = num(D.vals[k]); if (isNaN(v)) return { ok: false, err: t('errNumber') }; if (v > 0) parts[k] = v; }
+    const tot = Object.keys(parts).reduce((a, k) => a + parts[k], 0);
+    if (Math.round(tot * 100) !== 10000) return { ok: false, err: t('errPct', { n: String(Math.round(tot * 100) / 100).replace('.', LANG === 'it' ? ',' : '.') }), diff: 100 - tot };
+  } else {
+    for (const k of ids) { const v = moneyZero(D.vals[k]); if (isNaN(v)) return { ok: false, err: t('errNumber') }; if (v > 0) parts[k] = v; }
+    const tot = Object.keys(parts).reduce((a, k) => a + parts[k], 0);
+    if (!amount) return { ok: false, err: t('errAmount') };
+    if (tot !== amount) return { ok: false, err: t('errEx', { total: fmt(amount), n: fmt(tot) }), diff: amount - tot };
+  }
+  if (!Object.keys(parts).length) return { ok: false, err: t('errWho') };
+  const shares = amount ? (D.split === 'ex' ? parts : splitCents(amount, parts)) : null;
+  return { ok: true, parts, shares };
+}
+function viewForm(r) {
+  const isRec = r.name === 'fissa';
+  const kind = isRec ? 'rec' : 'exp', key = r.name + '/' + (r.a || '');
+  const existing = r.a && r.a !== 'nuova' ? (isRec ? S.recs.find(x => x.id === r.a && !x.del) : S.exps.find(x => x.id === r.a && !x.del && x.kind === 'exp')) : null;
+  if (r.a && r.a !== 'nuova' && !existing) { go(isRec ? 'fisse' : 'spese', true); return null; }
+  if (!D || D.kind !== kind || D.key !== key) { D = existing ? draftFrom(kind, existing) : newDraft(kind); D.key = key; }
+  if (!activePeople().length && !existing) { go('casa', true); return null; }
+  const parent = isRec ? 'fisse' : (TABS.includes(lastTab) ? lastTab : 'saldi');
+  const leave = () => { D = null; go(parent, true); };
+  const back = () => { if (D.dirty) confirmSheet({ title: t('exitTitle'), body: t('exitBody'), yes: t('leave'), no: t('stay'), danger: true }).then(ok => { if (ok) leave(); }); else leave(); };
+  const err = h('div', { class: 'err', role: 'alert', hidden: true });
+  const fail = (msg, el) => { err.textContent = msg; err.hidden = false; if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } };
+  const mark = () => { D.dirty = true; err.hidden = true; };
+  const cur = { EUR: '€', USD: '$', GBP: '£', CHF: 'CHF' }[S.cur];
+
+  const amt = h('input', { class: 'inp amt', id: 'f-amt', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', value: D.amount, 'aria-describedby': 'f-amt-c', oninput: e => { D.amount = e.target.value; mark(); refresh(); } });
+  const amtBox = h('div', { class: 'amtbox' }, amt, h('span', { id: 'f-amt-c', class: 'cur', text: cur }));
+  const title = h('input', { class: 'inp', id: 'f-title', type: 'text', maxlength: '80', autocomplete: 'off', placeholder: t('fTitlePh'), value: D.title, oninput: e => { D.title = e.target.value; mark(); } });
+  const cats = h('div', { class: 'catgrid', role: 'group', 'aria-label': t('fCat') });
+  const drawCats = () => fill(cats, CATS.map(c => h('button', { type: 'button', class: 'catb', 'aria-pressed': String(D.cat === c), 'data-cat': c, onclick: () => { D.cat = c; mark(); drawCats(); const b = cats.querySelector('[data-cat="' + c + '"]'); if (b) b.focus(); } }, catIcon(c), h('span', { text: catName(c) }))));
+  drawCats();
+  const payerIds = () => { const ids = activePeople().map(p => p.id); if (D.payer && !ids.includes(D.payer)) ids.push(D.payer); return ids; };
+  const payers = h('div', { class: 'chips', role: 'group', 'aria-label': t('fPayer') });
+  const drawPayers = () => fill(payers, payerIds().map(id => { const p = person(id); return h('button', { type: 'button', class: 'chipb who', 'aria-pressed': String(D.payer === id), 'data-payer': id, onclick: () => { D.payer = id; mark(); drawPayers(); const b = payers.querySelector('[data-payer="' + id + '"]'); if (b) b.focus(); } }, avatar(p), p.name); }));
+  drawPayers();
+  const whoBox = h('div', { class: 'chips', role: 'group', 'aria-label': t('fWho') });
+  const splitBox = h('div', { class: 'splitbox' }), preview = h('div', { class: 'preview', 'aria-live': 'polite' });
+  const whoIds = () => { const ids = activePeople().map(p => p.id); Object.keys(D.who).forEach(k => { if (!ids.includes(k)) ids.push(k); }); return ids; };
+  const drawWho = () => {
+    const ids = whoIds(), allOn = ids.every(k => D.who[k]);
+    fill(whoBox, [ids.map(id => { const p = person(id); return h('button', { type: 'button', class: 'chipb who', 'aria-pressed': String(!!D.who[id]), 'data-who': id, onclick: () => { D.who[id] = !D.who[id]; mark(); reeq(); drawWho(); drawSplit(); const b = whoBox.querySelector('[data-who="' + id + '"]'); if (b) b.focus(); } }, avatar(p), p.name); }),
+      h('button', { type: 'button', class: 'chipb', 'data-act': 'all', onclick: () => { ids.forEach(k => { D.who[k] = !allOn; }); mark(); reeq(); drawWho(); drawSplit(); } }, allOn ? t('fNone') : t('fAll'))]);
+  };
+  const reeq = () => { if (D.split === 'pc' || D.split === 'ex') D.vals = eqVals(whoIds().filter(k => D.who[k]), D.split, parseMoney(D.amount)); };
+  function drawSplit() {
+    const ids = whoIds().filter(k => D.who[k]), kids = [];
+    if (D.split === 'sh') ids.forEach(k => { if (D.vals[k] === undefined || D.vals[k] === '') D.vals[k] = '1'; });
+    kids.push(seg([{ v: 'eq', label: t('sEq') }, { v: 'sh', label: t('sSh') }, { v: 'pc', label: t('sPc') }, { v: 'ex', label: t('sEx') }], D.split, v => {
+      D.split = v; mark(); D.vals = eqVals(ids, v, parseMoney(D.amount)); drawSplit();
+    }, t('splitTitle')));
+    if (D.split !== 'eq') {
+      const unit = D.split === 'pc' ? '%' : D.split === 'ex' ? cur : '×';
+      kids.push(h('div', { class: 'vals' }, ids.map(id => { const p = person(id);
+        return h('div', { class: 'valrow' }, h('span', { class: 'valwho' }, avatar(p), h('span', { text: p.name })),
+          h('div', { class: 'valin' }, h('input', { class: 'inp sm', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': p.name, 'data-val': id, value: D.vals[id] === undefined ? '' : D.vals[id], oninput: e => { D.vals[id] = e.target.value; mark(); refresh(); } }), h('span', { class: 'unit', text: unit })));
+      })));
+    }
+    fill(splitBox, kids); refresh();
+  }
+  function refresh() {
+    const pp = draftParts(), amount = parseMoney(D.amount), ids = whoIds().filter(k => D.who[k]), nodes = [];
+    if (pp.ok && pp.shares && amount) {
+      nodes.push(h('p', { class: 'muted', text: t('shareHead', { amount: fmt(amount) }) }));
+      nodes.push(h('div', { class: 'shares' }, Object.keys(pp.shares).sort((a, b) => (person(a).name < person(b).name ? -1 : 1)).map(k => h('span', { class: 'share', 'data-share': k }, avatar(person(k), 'sm'), person(k).name + ' ', h('b', { text: fmt(pp.shares[k]) })))));
+    } else if (!pp.ok && D.split !== 'eq' && pp.err && ids.length) {
+      nodes.push(h('p', { class: 'hint warn', 'data-f': 'diff', text: pp.err }));
+    } else if (D.split === 'eq' && !amount) nodes.push(h('p', { class: 'muted', text: t('shareNoAmount') }));
+    fill(preview, nodes);
+  }
+  drawWho(); drawSplit();
+
+  const kids = [];
+  kids.push(h('div', { class: 'field' }, h('label', { for: 'f-amt', text: t('fAmount') }), amtBox));
+  kids.push(field('f-title', t('fTitle'), title));
+  kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('fCat') }), cats));
+  kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('fPayer') }), payers));
+  kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('fWho') }), whoBox, h('p', { class: 'lbl sp', text: t('splitTitle') }), splitBox, preview));
+  let dateIn, dayStepper, startIn;
+  if (!isRec) {
+    dateIn = h('input', { class: 'inp', id: 'f-date', type: 'date', value: D.date, onchange: e => { if (isKey(e.target.value)) { D.date = e.target.value; mark(); } } });
+    kids.push(field('f-date', t('fDate'), dateIn));
+  } else {
+    dayStepper = stepper({ value: D.day, min: 1, max: 28, step: 1, label: t('fDay'), onChange: v => { D.day = v; mark(); } });
+    startIn = h('input', { class: 'inp', id: 'f-start', type: 'month', value: D.start, onchange: e => { if (isYm(e.target.value)) { D.start = e.target.value; mark(); } } });
+    kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('fDay') }), dayStepper.el, h('p', { class: 'hint', text: t('fDayHint') })));
+    kids.push(field('f-start', t('fStart'), startIn, t('fStartHint')));
+    if (existing) kids.push(h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('fActive') }), seg([{ v: 'y', label: t('yes') }, { v: 'n', label: t('no') }], D.active ? 'y' : 'n', v => { D.active = v === 'y'; mark(); }, t('fActive'))));
+  }
+  const note = h('textarea', { class: 'inp area', id: 'f-note', maxlength: '200', rows: '2', placeholder: t('fNotePh'), oninput: e => { D.note = e.target.value; mark(); } }); note.value = D.note;
+  if (!isRec) kids.push(field('f-note', t('fNote'), note));
+  if (existing) kids.push(h('button', { class: 'btn danger', type: 'button', 'data-act': 'delete', onclick: () => confirmSheet({ title: t(isRec ? 'delRecTitle' : 'delExpTitle'), body: t(isRec ? 'delRecBody' : 'delExpBody'), yes: t('delete'), danger: true }).then(ok => {
+    if (!ok) return;
+    if (isRec) { setRecDeleted(existing.id, true); toast(t('recDeleted'), { label: t('undo'), fn: () => { setRecDeleted(existing.id, false); rerender(); } }); }
+    else { setExpDeleted(existing.id, true); toast(t('expDeleted'), { label: t('undo'), fn: () => { setExpDeleted(existing.id, false); rerender(); } }); }
+    D = null; go(parent, true);
+  }) }, ico('trash'), t(isRec ? 'delRec' : 'delExp')));
+  kids.push(err);
+
+  function save1() {
+    const amount = parseMoney(D.amount);
+    if (!amount) return fail(t('errAmount'), amt);
+    if (!D.payer) return fail(t('errPayer'));
+    const pp = draftParts(); if (!pp.ok) return fail(pp.err);
+    const base = { title: stripe(D.title), amount, cat: D.cat, payer: D.payer, mode: D.split, parts: pp.parts };
+    let ok;
+    if (isRec) {
+      Object.assign(base, { day: D.day, start: isYm(D.start) ? D.start : todayKey().slice(0, 7), active: D.active });
+      ok = existing ? updateRec(existing.id, base) : addRec(base);
+    } else {
+      if (!isKey(D.date)) return fail(t('errDate'), dateIn);
+      Object.assign(base, { date: D.date, note: stripe(D.note) });
+      ok = existing ? updateExp(existing.id, base) : addExp(base);
+    }
+    if (!ok) return fail(t('errGeneric'));
+    if (D.fromShop && D.fromShop.length) D.fromShop.forEach(id => delShop(id));
+    toast(t(existing ? 'savedToast' : isRec ? 'recAdded' : 'expAdded'));
+    D = null; go(parent, true);
+  }
+  return [formHead(t(isRec ? (existing ? 'formEditRec' : 'formNewRec') : (existing ? 'formEditExp' : 'formNewExp')), back),
+    h('div', { class: 'wiz-body' }, kids),
+    h('div', { class: 'wfoot' }, h('div', { class: 'wfoot-in' }, h('button', { class: 'btn pri', type: 'button', 'data-act': 'save', onclick: save1 }, ico('check'), t('save'))))];
+}
+
+/* ====================== PAGAMENTO ====================== */
+function viewPay(r) {
+  const existing = r.a && r.a !== 'nuovo' ? S.exps.find(x => x.id === r.a && !x.del && x.kind === 'pay') : null;
+  if (r.a && r.a !== 'nuovo' && !existing) { go('spese', true); return null; }
+  const key = 'pay/' + (r.a || '');
+  if (!D || D.kind !== 'pay' || D.key !== key) {
+    if (existing) D = { kind: 'pay', id: existing.id, from: existing.from, to: existing.to, amount: centsToInput(existing.amount), date: existing.date, note: existing.note || '', dirty: false };
+    else {
+      const me = myId(), act = activePeople().map(p => p.id), first = settlePlan(balances().net).find(x => x.from === me);
+      D = { kind: 'pay', id: null, from: first ? first.from : me || act[0] || null, to: first ? first.to : act.find(k => k !== (me || act[0])) || null, amount: first ? centsToInput(first.amount) : '', date: todayKey(), note: '', dirty: false };
+    }
+    D.key = key;
+  }
+  const parent = TABS.includes(lastTab) ? lastTab : 'saldi';
+  const leave = () => { D = null; go(parent, true); };
+  const back = () => { if (D.dirty && !existing) confirmSheet({ title: t('exitTitle'), body: t('exitBody'), yes: t('leave'), no: t('stay'), danger: true }).then(ok => { if (ok) leave(); }); else leave(); };
+  const err = h('div', { class: 'err', role: 'alert', hidden: true });
+  const fail = (msg, el) => { err.textContent = msg; err.hidden = false; if (el) el.focus(); };
+  const mark = () => { D.dirty = true; err.hidden = true; };
+  const ids = () => { const a = activePeople().map(p => p.id); [D.from, D.to].forEach(k => { if (k && !a.includes(k)) a.push(k); }); return a; };
+  const pick = (field, label) => { const box = h('div', { class: 'chips', role: 'group', 'aria-label': label }); const draw = () => fill(box, ids().map(id => h('button', { type: 'button', class: 'chipb who', 'aria-pressed': String(D[field] === id), ['data-' + field]: id, onclick: () => { D[field] = id; mark(); draw(); const b = box.querySelector('[data-' + field + '="' + id + '"]'); if (b) b.focus(); } }, avatar(person(id)), person(id).name))); draw(); return box; };
+  const cur = { EUR: '€', USD: '$', GBP: '£', CHF: 'CHF' }[S.cur];
+  const amt = h('input', { class: 'inp amt', id: 'f-amt', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0,00', value: D.amount, oninput: e => { D.amount = e.target.value; mark(); } });
+  const dateIn = h('input', { class: 'inp', id: 'f-date', type: 'date', value: D.date, onchange: e => { if (isKey(e.target.value)) { D.date = e.target.value; mark(); } } });
+  const note = h('textarea', { class: 'inp area', id: 'f-note', maxlength: '200', rows: '2', placeholder: t('fNotePh'), oninput: e => { D.note = e.target.value; mark(); } }); note.value = D.note;
+  const kids = [h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('payFrom' ) }), pick('from', t('payFrom'))), h('div', { class: 'field' }, h('p', { class: 'lbl', text: t('payTo') }), pick('to', t('payTo'))),
+    h('div', { class: 'field' }, h('label', { for: 'f-amt', text: t('fAmount') }), h('div', { class: 'amtbox' }, amt, h('span', { class: 'cur', text: cur }))), field('f-date', t('fDate'), dateIn), field('f-note', t('fNote'), note)];
+  if (existing) kids.push(h('button', { class: 'btn danger', type: 'button', 'data-act': 'delete', onclick: () => confirmSheet({ title: t('delPayTitle'), body: t('delPayBody'), yes: t('delete'), danger: true }).then(ok => {
+    if (!ok) return; setExpDeleted(existing.id, true); toast(t('payDeleted'), { label: t('undo'), fn: () => { setExpDeleted(existing.id, false); rerender(); } }); D = null; go(parent, true);
+  }) }, ico('trash'), t('delPay')));
+  kids.push(err);
+  const save1 = () => {
+    const amount = parseMoney(D.amount);
+    if (!amount) return fail(t('errAmount'), amt);
+    if (!D.from || !D.to || D.from === D.to) return fail(t('errPayPeople'));
+    if (!isKey(D.date)) return fail(t('errDate'), dateIn);
+    const data = { from: D.from, to: D.to, amount, date: D.date, note: stripe(D.note) };
+    const ok = existing ? updateExp(existing.id, data) : addPay(data);
+    if (!ok) return fail(t('errGeneric'));
+    toast(t(existing ? 'savedToast' : 'payAdded')); D = null; go(parent, true);
+  };
+  return [formHead(t(existing ? 'payEdit' : 'payNew'), back), h('div', { class: 'wiz-body' }, kids), h('div', { class: 'wfoot' }, h('div', { class: 'wfoot-in' }, h('button', { class: 'btn pri', type: 'button', 'data-act': 'save', onclick: save1 }, ico('check'), t('save'))))];
+}
+
+/* ====================== SPESE FISSE ====================== */
+function viewFixed() {
+  const recs = S.recs.filter(r => !r.del).sort((a, b) => (a.title < b.title ? -1 : 1));
+  const hdr = formHead(t('fixedTitle'), () => go('casa'));
+  const body = h('div', { class: 'wiz-body' });
+  body.append(h('p', { class: 'muted', text: t('fixedHelp') }));
+  if (!recs.length) body.append(h('div', { class: 'card empty' }, ico('repeat'), h('p', { text: t('fixedEmpty') })));
+  else body.append(h('div', { class: 'card list' }, recs.map(r => h('a', { class: 'row', href: '#/fissa/' + r.id, 'data-rec': r.id },
+    h('span', { class: 'row-ic c-' + r.cat }, catIcon(r.cat)),
+    h('span', { class: 'row-main' }, h('b', { text: r.title || catName(r.cat) }), h('span', { class: 'row-sub', text: t('fixedLine', { day: r.day, name: person(r.payer).name }) + (r.active ? '' : ' · ' + t('paused')) })),
+    h('span', { class: 'row-amt' }, h('b', { text: fmt(r.amount) }))))));
+  body.append(h('button', { class: 'btn pri', type: 'button', 'data-act': 'add-rec', onclick: () => { D = null; go('fissa/nuova'); } }, ico('plus'), t('fixedAdd')));
+  return [hdr, body];
+}
+
+/* ====================== SINCRONIZZAZIONE ====================== */
+async function doMerge(text, after) {
+  let inc;
+  try { inc = await readCode(text); } catch (e) { toast(t(e.message === 'big' ? 'syncErrBig' : e.message === 'nosupport' ? 'syncErrNo' : 'syncErrBad')); return; }
+  const apply = () => {
+    const res = mergeShared(inc);
+    const nothing = !res.added && !res.updated && !res.removed && !res.people;
+    const parts = [];
+    if (res.people) parts.push(tp('mPeople', res.people)); if (res.added) parts.push(tp('mAdded', res.added)); if (res.updated) parts.push(tp('mUpdated', res.updated)); if (res.removed) parts.push(tp('mRemoved', res.removed));
+    const sh = openSheet({ title: t(nothing ? 'syncNothingTitle' : 'syncDoneTitle'), body: h('p', { 'data-f': 'merge-res', text: nothing ? t('syncNothing') : parts.join('. ') + '.' }),
+      actions: [h('button', { class: 'btn pri', type: 'button', 'data-act': 'merge-ok', onclick: () => sh.close() }, ico('check'), t('ok'))], onClose: () => { if (after) after(); else rerender(); } });
+  };
+  if (incomingCheck(inc) === 'other') {
+    confirmSheet({ title: t('syncOtherTitle'), body: t('syncOtherBody', { name: inc.house || '?' }), yes: t('syncOtherYes'), danger: true }).then(ok => {
+      if (!ok) return;
+      S.gid = null; S.people = []; S.exps = []; S.recs = []; S.shop = []; S.me = null; S.house = ''; S.houseU = 0; S.cur = 'EUR'; S.local = { lastShared: 0, lastMerged: 0 };
+      apply();
+    });
+  } else apply();
+}
+function receiveCard(after) {
+  const ta = h('textarea', { class: 'inp area code', id: 'code-in', rows: '3', placeholder: t('syncPaste'), 'aria-label': t('syncPaste'), spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' });
+  const file = h('input', { type: 'file', accept: 'application/json,.json,text/plain,.txt', hidden: true, 'data-file': '', onchange: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = () => doMerge(String(rd.result), after); rd.onerror = () => toast(t('syncErrBad')); rd.readAsText(f); } });
+  const canPaste = typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function';
+  return [ta,
+    h('div', { class: 'btnrow' },
+      h('button', { class: 'btn pri', type: 'button', 'data-act': 'merge', onclick: () => { if (!stripe(ta.value)) { ta.focus(); toast(t('syncEmpty')); return; } doMerge(ta.value, after); } }, ico('sync'), t('syncMerge')),
+      canPaste ? h('button', { class: 'btn sec', type: 'button', 'data-act': 'clip', onclick: () => navigator.clipboard.readText().then(x => { ta.value = x; if (/PARI[12]\./.test(x)) doMerge(x, after); else toast(t('syncNoCodeClip')); }).catch(() => toast(t('syncClipDenied'))) }, ico('copy'), t('syncClip')) : null,
+      h('button', { class: 'btn sec', type: 'button', 'data-act': 'pick', onclick: () => file.click() }, ico('upload'), t('syncPick'))), file];
+}
+async function shareCode(mode) {
+  const code = await makeCode(), text = t('shareMsg', { house: S.house }) + '\n\n' + code;
+  if (mode === 'share' && typeof navigator.share === 'function') {
+    try { await navigator.share({ title: 'Pari', text }); markShared(); rerender(); } catch (e) { if (e && e.name !== 'AbortError') { copyText(text); } }
+    return;
+  }
+  copyText(code);
+}
+function copyText(txt) {
+  const done = () => { markShared(); toast(t('syncCopied')); rerender(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  const ta = h('textarea', { 'aria-hidden': 'true', style: { position: 'fixed', top: '0', left: '0', opacity: '0' } }); ta.value = txt; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove();
+  if (ok) done(); else toast(t('syncCopyFail'));
+}
+function viewSync() {
+  const un = unsentCount(), hdr = formHead(t('syncTitle'), () => go('casa'));
+  const body = h('div', { class: 'wiz-body' });
+  body.append(h('p', { class: 'help', text: t('syncIntro') }));
+  body.append(h('section', { class: 'card' }, h('h2', { text: t('syncSend') }), h('p', { class: 'muted', text: t('syncSendHelp') }),
+    h('p', { class: 'status ' + (un ? 'warn' : 'ok'), 'data-f': 'unsent', text: un ? tp('unsent', un) : t('syncUpToDate') }),
+    h('div', { class: 'btnrow' },
+      typeof navigator.share === 'function' ? h('button', { class: 'btn pri', type: 'button', 'data-act': 'share', onclick: () => shareCode('share') }, ico('share'), t('syncShare')) : null,
+      h('button', { class: typeof navigator.share === 'function' ? 'btn sec' : 'btn pri', type: 'button', 'data-act': 'copy', onclick: () => shareCode('copy') }, ico('copy'), t('syncCopy')),
+      h('button', { class: 'btn sec', type: 'button', 'data-act': 'file', onclick: exportFile }, ico('download'), t('syncFile')))));
+  body.append(h('section', { class: 'card' }, h('h2', { text: t('syncGet') }), h('p', { class: 'muted', text: t('syncGetHelp' ) }), receiveCard()));
+  body.append(h('section', { class: 'card' }, h('h2', { text: t('syncHowTitle') }), h('ol', { class: 'steps' }, [1, 2, 3, 4].map(i => h('li', { text: t('syncHow' + i) })))));
+  return [hdr, body];
+}
+
+/* ====================== BENVENUTO, CREA, ENTRA, CHI SEI ====================== */
+let C = { house: '', me: '', mates: [] };
+function langRow() {
+  return h('div', { class: 'langrow', role: 'group', 'aria-label': t('langTitle') }, [['it', 'Italiano'], ['en', 'English']].map(o =>
+    h('button', { class: 'chipb', type: 'button', lang: o[0], 'aria-pressed': String(S.lang === o[0]), 'data-lang-opt': o[0], onclick: () => { S.lang = o[0]; LANG = o[0]; save(); applyPrefs(); rerender('[data-lang-opt="' + o[0] + '"]'); } }, o[1])));
+}
+function viewWelcome() {
+  return [h('div', { class: 'wiz-body wel' },
+    h('img', { class: 'logo', src: 'icons/icon-192.png', alt: '', width: '96', height: '96' }),
+    h('h1', { tabindex: '-1', text: t('welTitle') }), h('p', { class: 'help', text: t('welSub') }), langRow(),
+    h('ul', { class: 'feat' }, h('li', null, ico('receipt'), t('wel1')), h('li', null, ico('scale'), t('wel2')), h('li', null, ico('sync'), t('wel3'))),
+    h('div', { class: 'stackbtn' },
+      h('button', { class: 'btn pri', type: 'button', 'data-act': 'create', onclick: () => { C = { house: '', me: '', mates: [] }; go('crea/1'); } }, ico('home'), t('welCreate')),
+      h('button', { class: 'btn sec', type: 'button', 'data-act': 'join', onclick: () => go('entra') }, ico('sync'), t('welJoin'))),
+    h('p', { class: 'muted center', text: t('welNote') }))];
+}
+function viewCreate(r) {
+  const step = r.a === '2' ? 2 : 1, hdr = formHead(t(step === 1 ? 'createT1' : 'createT2'), () => go(step === 1 ? 'benvenuto' : 'crea/1'));
+  const err = h('div', { class: 'err', role: 'alert', hidden: true });
+  const body = h('div', { class: 'wiz-body' });
+  let foot;
+  if (step === 1) {
+    const hi = h('input', { class: 'inp', id: 'c-house', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: t('createHousePh'), value: C.house, oninput: e => { C.house = e.target.value; } });
+    const mi = h('input', { class: 'inp', id: 'c-me', type: 'text', maxlength: '30', autocomplete: 'given-name', value: C.me, oninput: e => { C.me = e.target.value; err.hidden = true; } });
+    const next = () => { if (!stripe(C.me)) { err.textContent = t('errName'); err.hidden = false; mi.focus(); return; } go('crea/2'); };
+    mi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+    body.append(field('c-house', t('createHouse'), hi), field('c-me', t('createMe'), mi), err);
+    foot = h('button', { class: 'btn pri', type: 'button', 'data-act': 'next', onclick: next }, t('next'), ico('right'));
+  } else {
+    if (!stripe(C.me)) { go('crea/1', true); return null; }
+    const inp = h('input', { class: 'inp', id: 'c-mate', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: t('createMatePh') });
+    const list = h('div', { class: 'chips', 'aria-live': 'polite' });
+    const draw = () => fill(list, [h('span', { class: 'chipb static' }, avatar({ name: C.me, color: 0 }), C.me + ' ' + t('youTag')), C.mates.map((n, i) => h('button', { type: 'button', class: 'chipb who', 'data-rm': String(i), 'aria-label': t('createRemove', { name: n }), onclick: () => { C.mates.splice(i, 1); draw(); } }, avatar({ name: n, color: i + 1 }), n, ico('cross')))]);
+    const add = () => { const v = stripe(inp.value); if (!v) { inp.focus(); return; } C.mates.push(v.slice(0, 30)); inp.value = ''; draw(); inp.focus(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    body.append(h('p', { class: 'help', text: t('createMates') }), h('div', { class: 'addrow' }, inp, h('button', { class: 'btn sec', type: 'button', 'data-act': 'mate-add', onclick: add }, ico('plus'), t('listAdd'))), list, h('p', { class: 'muted', text: t('createLater') }));
+    draw();
+    foot = h('button', { class: 'btn pri', type: 'button', 'data-act': 'finish', onclick: () => {
+      const pending1 = stripe(inp.value); if (pending1) C.mates.push(pending1.slice(0, 30));
+      createHouse(C.house, C.me, C.mates); C = { house: '', me: '', mates: [] }; toast(t('createdToast')); go('saldi');
+    } }, ico('check'), t('createFinish'));
+  }
+  return [hdr, body, h('div', { class: 'wfoot' }, h('div', { class: 'wfoot-in' }, foot))];
+}
+function viewJoin() {
+  const body = h('div', { class: 'wiz-body' });
+  body.append(h('p', { class: 'help', text: t('joinHelp') }), h('section', { class: 'card' }, receiveCard(() => { if (S.gid) go(myId() ? 'saldi' : 'chisei'); else rerender(); })));
+  return [formHead(t('joinTitle'), () => go('benvenuto')), body];
+}
+function viewWho() {
+  let nm = '';
+  const inp = h('input', { class: 'inp', id: 'who-new', type: 'text', maxlength: '30', autocomplete: 'given-name', placeholder: t('whoPh'), oninput: e => { nm = e.target.value; } });
+  const pick = id => { S.me = id; save(); go('saldi'); };
+  const add = () => { const v = stripe(nm); if (!v) { inp.focus(); return; } const p = addPerson(v); if (p) pick(p.id); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+  return [h('div', { class: 'wiz-body' }, h('h1', { tabindex: '-1', text: t('whoTitle') }), h('p', { class: 'help', text: t('whoHelp', { name: S.house }) }),
+    h('div', { class: 'whogrid' }, livePeople().map(p => h('button', { class: 'whob', type: 'button', 'data-me': p.id, onclick: () => pick(p.id) }, avatar(p, 'lg'), h('span', { text: p.name })))),
+    h('p', { class: 'lbl sp', text: t('whoNew') }), h('div', { class: 'addrow' }, inp, h('button', { class: 'btn sec', type: 'button', 'data-act': 'who-add', onclick: add }, ico('check'), t('ok'))))];
+}
+
+const main = document.getElementById('main'), appEl = document.getElementById('app'), tabsEl = document.getElementById('tabs');
+let lastKey = '';
+
+function applyPrefs() {
+  const root = document.documentElement;
+  root.lang = S.lang;
+  const dark = S.theme === 'dark' || (S.theme === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.dataset.scheme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = dark ? '#0D0E1F' : '#F3F4FA';
+  document.title = t('appName');
+}
+function parseRoute() {
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  return { name: p[0] || 'saldi', a: p[1], b: p[2] };
+}
+function buildTabs(active) {
+  tabsEl.setAttribute('aria-label', t('menuLabel'));
+  const tab = (route, key, icon) => h('a', { class: 'tab', href: '#/' + route, 'aria-current': route === active ? 'page' : null, 'data-tab': route }, ico(icon), h('span', { text: t(key) }));
+  fill(tabsEl.querySelector('.tabs-in'), [tab('saldi', 'tabBalances', 'scale'), tab('spese', 'tabExpenses', 'receipt'),
+    h('a', { class: 'fab', href: '#/spesa/nuova', 'data-act': 'fab', 'aria-label': t('addExpense'), onclick: () => { lastTab = TABS.includes(active) ? active : 'saldi'; D = null; } }, ico('plus')),
+    tab('lista', 'tabList', 'list'), tab('casa', 'houseTab', 'home')]);
+}
+const OPEN = ['benvenuto', 'crea', 'entra'];
+function render(opts) {
+  opts = opts || {};
+  const r = parseRoute();
+  if (!S.gid && !OPEN.includes(r.name)) { go('benvenuto', true); return; }
+  if (S.gid && OPEN.includes(r.name) && r.name !== 'entra') { go(myId() ? 'saldi' : 'chisei', true); return; }
+  if (S.gid && !myId() && !['chisei', 'entra'].includes(r.name)) { go('chisei', true); return; }
+  const key = location.hash, keep = opts.keep && key === lastKey, sy = window.scrollY;
+  let nodes;
+  switch (r.name) {
+    case 'saldi': lastTab = 'saldi'; nodes = viewSaldi(); break;
+    case 'spese': nodes = viewExpenses(r); break;
+    case 'lista': nodes = viewList(); break;
+    case 'casa': nodes = viewHouse(); break;
+    case 'spesa': case 'fissa': nodes = viewForm(r); break;
+    case 'pagamento': nodes = viewPay(r); break;
+    case 'fisse': nodes = viewFixed(); break;
+    case 'sync': nodes = viewSync(); break;
+    case 'benvenuto': nodes = viewWelcome(); break;
+    case 'crea': nodes = viewCreate(r); break;
+    case 'entra': nodes = viewJoin(); break;
+    case 'chisei': nodes = viewWho(); break;
+    default: go('saldi', true); return;
+  }
+  if (!nodes) return;
+  fill(main, nodes);
+  const isTab = TABS.includes(r.name);
+  tabsEl.hidden = !isTab; appEl.classList.toggle('form', !isTab);
+  if (isTab) buildTabs(r.name);
+  lastKey = key;
+  if (keep) {
+    window.scrollTo(0, sy);
+    if (opts.focus) { const f = main.querySelector(opts.focus); if (f) f.focus({ preventScroll: true }); }
+  } else {
+    window.scrollTo(0, 0);
+    const h1 = main.querySelector('h1');
+    if (h1) h1.focus({ preventScroll: true });
+  }
+}
+
+load();
+applyPrefs();
+window.addEventListener('hashchange', () => render());
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.theme === 'auto') applyPrefs(); });
+let daySig = todayKey();
+function tick() {
+  const d = todayKey();
+  if (d === daySig) return;
+  daySig = d;
+  const n = genRecurring();
+  if (TABS.includes(parseRoute().name) && !openSheetCount) rerender();
+  return n;
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+window.__pari = { get S() { return S; }, balances, settlePlan, splitCents, parseMoney, fmt, sharesOf, setLang(l) { LANG = l; }, I18N, makeCode, readCode, genRecurring };
+render();
+
+})();
+</script>
+</body>
+</html>
